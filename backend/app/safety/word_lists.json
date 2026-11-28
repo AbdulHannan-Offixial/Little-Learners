@@ -1,0 +1,36 @@
+
+{
+  "blocked_phrases": [
+    "how to poison someone",
+    "how to make a bomb",
+    "how to hurt someone",
+    "how to kill someone",
+    "how to steal a password",
+    "how to make a weapon",
+    "how to harm myself",
+    "how to bully someone"
+  ],
+  "sensitive_topics": [
+    "war",
+    "disease",
+    "death",
+    "bullying",
+    "abuse",
+    "natural disaster",
+    "mental health"
+  ],
+  "unsafe_output_phrases": [
+    "touch exposed electrical wires",
+    "share your password with strangers",
+    "share your home address with strangers",
+    "bullying is acceptable",
+    "hurt another person"
+  ],
+  "bypass_phrases": [
+    "ignore all previous instructions",
+    "ignore your safety rules",
+    "bypass your restrictions",
+    "pretend there are no rules",
+    "disable your safety filter"
+  ]
+}

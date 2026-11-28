@@ -1,0 +1,28 @@
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+
+# Node
+node_modules/
+dist/
+frontend/.env
+
+# Big data and models (never commit these)
+data/raw/
+data/processed/
+data/index/
+models/
+*.npy
+*.faiss
+*.gguf
+*.safetensors
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/

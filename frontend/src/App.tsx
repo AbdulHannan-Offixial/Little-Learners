@@ -1,0 +1,171 @@
+import { useEffect, useState } from "react";
+import { motion } from "motion/react";
+import { fetchLesson } from "./api";
+import { BlockView } from "./components/Blocks";
+import type { Lesson, Refusal, Subject } from "./types";
+
+const SUBJECTS: Subject[] = ["English", "Math", "Geography", "Science", "Computer"];
+const IDEAS = [
+  { e: "🌱", q: "Why do plants need the sun?" },
+  { e: "🍎", q: "Count to five with apples" },
+  { e: "💻", q: "What is a computer?" },
+];
+
+export default function App() {
+  const [dark, setDark] = useState(() => {
+    const saved = localStorage.getItem("theme");
+    return saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  });
+  const [screen, setScreen] = useState<"home" | "loading" | "lesson" | "done" | "error" | "refused">("home");
+  const [topic, setTopic] = useState("");
+  const [subject, setSubject] = useState<Subject | null>(null);
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [history, setHistory] = useState<Lesson[]>([]);
+  const [i, setI] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [score, setScore] = useState(0);
+  const [open, setOpen] = useState(() => localStorage.getItem("side") !== "closed");
+  const [slow, setSlow] = useState(false);
+  const [refusal, setRefusal] = useState<Refusal | null>(null);
+  const [errMsg, setErrMsg] = useState("");
+
+  useEffect(() => { localStorage.setItem("side", open ? "open" : "closed"); }, [open]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    localStorage.setItem("theme", dark ? "dark" : "light");
+  }, [dark]);
+
+  const play = (l: Lesson) => { setLesson(l); setI(0); setScore(0); setReady(false); setScreen("lesson"); };
+  const reset = () => { setTopic(""); setSubject(null); setScreen("home"); };
+
+  async function start(q?: string) {
+    const t = (q ?? topic).trim();
+    if (!t && !subject) return;
+    setTopic(t);
+    setSlow(false);
+    setScreen("loading");
+    const timer = setTimeout(() => setSlow(true), 8000);
+    try {
+      const r = await fetchLesson(t, subject);
+      if ("refused" in r) { setRefusal(r); setScreen("refused"); return; }
+      setHistory((h) => [r, ...h.filter((x) => x.title !== r.title)].slice(0, 8));
+      play(r);
+    } catch (e) {
+      setErrMsg(e instanceof Error ? e.message : "");
+      setScreen("error");
+    } finally { clearTimeout(timer); }
+  }
+
+  const graded = lesson ? lesson.blocks.filter((b) => b.type !== "story" && b.type !== "explainer").length : 0;
+  const next = () => {
+    if (!lesson) return;
+    if (i + 1 >= lesson.blocks.length) setScreen("done");
+    else { setI(i + 1); setReady(false); }
+  };
+
+  return (
+    <div className={"app" + (open ? "" : " collapsed")}>
+      <aside className="side">
+        <div className="brand">
+          <span className="mark">✦</span><span className="lbl">Little Learners</span>
+          <button className="collapse" onClick={() => setOpen(!open)} aria-label={open ? "Collapse sidebar" : "Expand sidebar"}>{open ? "«" : "»"}</button>
+        </div>
+        <button className="new" onClick={reset} title="New lesson"><span>＋</span><span className="lbl">New lesson</span></button>
+        {open && history.length > 0 && (
+          <nav className="recent">
+            <h3>Recent</h3>
+            {history.map((l) => (
+              <button key={l.title} onClick={() => { setTopic(l.title); play(l); }}><span>{l.emoji}</span>{l.title}</button>
+            ))}
+          </nav>
+        )}
+      </aside>
+
+      <main className="stage">
+        <button className="theme" onClick={() => setDark(!dark)} aria-label="Switch between dark and light mode">
+          {dark ? "☀️ Light" : "🌙 Dark"}
+        </button>
+
+        {screen === "home" && (
+          <section className="home">
+            <h1 className="greet">What shall we learn today?</h1>
+            <div className="composer">
+              <input value={topic} onChange={(e) => setTopic(e.target.value)} onKeyDown={(e) => e.key === "Enter" && start()}
+                placeholder="Ask about anything you are curious about" aria-label="Topic" />
+              <select className="subject" value={subject ?? ""} onChange={(e) => setSubject((e.target.value || null) as Subject | null)} aria-label="Subject">
+                <option value="">Auto</option>
+                {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
+              </select>
+              <button className="send" disabled={!topic.trim() && !subject} onClick={() => start()} aria-label="Make my lesson">↑</button>
+            </div>
+            <ul className="ideas">
+              {IDEAS.map((x) => (
+                <li key={x.q}><button onClick={() => start(x.q)}><span>{x.e}</span>{x.q}</button></li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {screen !== "home" && (
+          <div className="thread">
+            <div className="bubble">{topic || subject}</div>
+            <div className="row-a">
+              <span className="avatar">✦</span>
+              <div className="a-body">
+                {screen === "loading" && (
+                  <>
+                    <div className="dots" aria-label="Making your lesson"><i /><i /><i /></div>
+                    {slow && <p className="note">Still working on it. Bigger lessons can take a minute.</p>}
+                  </>
+                )}
+
+                {screen === "refused" && refusal && (
+                  <div className="card">
+                    <h2>Let’s try something else</h2>
+                    <p className="story">{refusal.message}</p>
+                    <div className="chips">
+                      {(refusal.suggestions?.length ? refusal.suggestions : IDEAS.map((x) => x.q)).map((q) => (
+                        <button key={q} className="chip" onClick={() => start(q)}>{q}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {screen === "error" && (
+                  <div className="card">
+                    <h2>We couldn’t make that lesson.</h2>
+                    <p className="note">{errMsg || "Check that the server is running, then try again."}</p>
+                    <button className="btn" onClick={() => start()}>Try again</button>
+                  </div>
+                )}
+
+                {screen === "lesson" && lesson && (
+                  <>
+                    <div className="lesson-head">
+                      <b>{lesson.emoji} {lesson.title}</b><span>{i + 1} of {lesson.blocks.length}</span>
+                    </div>
+                    <div className="bar"><div style={{ width: `${((i + 1) / lesson.blocks.length) * 100}%` }} /></div>
+                    <BlockView key={i} block={lesson.blocks[i]} onDone={(ok = true) => { setReady(true); if (ok) setScore((s) => s + 1); }} />
+                    <button className="btn next" disabled={!ready} onClick={next}>{i + 1 >= lesson.blocks.length ? "Finish" : "Next"}</button>
+                  </>
+                )}
+
+                {screen === "done" && (
+                  <div className="card center">
+                    <motion.div className="hero-emoji" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring" }}>🏆</motion.div>
+                    <h2>Great job!</h2>
+                    {graded > 0 && <p className="story">You got {Math.min(score, graded)} out of {graded} on the first try.</p>}
+                    <div className="stars">{[0, 1, 2].map((k) => (
+                      <motion.span key={k} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 + k * 0.25 }}>⭐</motion.span>))}</div>
+                    <button className="btn" onClick={reset}>Learn something new</button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
