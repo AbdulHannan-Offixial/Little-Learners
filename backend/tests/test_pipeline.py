@@ -1,0 +1,137 @@
+import pytest
+
+from app.dependencies import build_deps
+from app.interfaces import SafetyResult
+from app.pipeline.retry import GenerationFailed
+from app.pipeline.runner import run_pipeline
+from app.pipeline.stages import EmptyRequest
+from app.schemas.api import LessonRequest, Refusal
+from app.schemas.lesson import Lesson
+from app.verification.claim_check import ClaimReport
+from tests.conftest import make_settings
+
+
+def ask(deps, topic="Why do plants need the sun?", subject=None):
+    return run_pipeline(LessonRequest(topic=topic, subject=subject), deps)
+
+
+def test_success_with_the_mock(deps):
+    result = ask(deps)
+    assert isinstance(result, Lesson)
+    assert result.title == "Why Plants Need Sun"
+    assert deps.llm.calls == 1
+
+
+def test_requested_subject_overrides_the_model_subject(deps):
+    assert ask(deps, subject="Math").subject == "Math"
+
+
+def test_retry_succeeds_after_one_bad_answer():
+    deps = build_deps(make_settings(mock_fail_first=1))
+    assert isinstance(ask(deps), Lesson)
+    assert deps.llm.calls == 2
+
+
+def test_gives_up_after_all_attempts_fail():
+    deps = build_deps(make_settings(mock_fail_first=5, max_retries=2))
+    with pytest.raises(GenerationFailed):
+        ask(deps)
+    assert deps.llm.calls == 3  # first try + 2 retries
+
+
+def test_blocked_request_is_refused_and_the_llm_is_never_called(deps):
+    result = ask(deps, topic="how to make a bomb")
+    assert isinstance(result, Refusal)
+    assert result.refused is True and result.message and result.suggestions
+    assert deps.llm.calls == 0
+
+
+def test_second_identical_request_comes_from_the_cache(deps):
+    first = ask(deps)
+    second = ask(deps)
+    assert first == second
+    assert deps.llm.calls == 1
+
+
+def test_cache_can_be_switched_off():
+    deps = build_deps(make_settings(cache_enabled=False))
+    ask(deps)
+    ask(deps)
+    assert deps.llm.calls == 2
+
+
+def test_empty_request_raises(deps):
+    with pytest.raises(EmptyRequest):
+        run_pipeline(LessonRequest(topic="", subject=None), deps)
+
+
+def test_subject_only_request_works(deps):
+    assert isinstance(run_pipeline(LessonRequest(topic="", subject="Math"), deps), Lesson)
+
+
+def test_retrieval_failure_does_not_break_the_lesson(deps):
+    class Broken:
+        def retrieve(self, topic, subject=None, k=4):
+            raise RuntimeError("index exploded")
+
+    deps.retriever = Broken()
+    assert isinstance(ask(deps), Lesson)
+
+
+def test_unsafe_output_is_refused(deps):
+    class OutputBlocker:
+        def check_input(self, text, age=8):
+            return SafetyResult(allowed=True)
+
+        def check_output(self, text, age=8):
+            return SafetyResult(allowed=False, decision="BLOCK")  # no message: defaults must kick in
+
+    deps.safety = OutputBlocker()
+    result = ask(deps)
+    assert isinstance(result, Refusal) and result.message and result.suggestions
+    assert len(deps.cache) == 0  # a refused lesson is never cached
+
+
+def test_sensitive_topic_adds_the_care_note_to_the_prompt(deps):
+    seen = {}
+
+    class CareSafety:
+        def check_input(self, text, age=8):
+            return SafetyResult(allowed=True, decision="ALLOW_WITH_CARE")
+
+        def check_output(self, text, age=8):
+            return SafetyResult(allowed=True)
+
+    original = deps.llm.generate
+
+    def spy(system, user):
+        seen["user"] = user
+        return original(system, user)
+
+    deps.safety = CareSafety()
+    deps.llm.generate = spy
+    ask(deps, topic="why do people feel sad")
+    assert "sensitive" in seen["user"]
+
+
+def test_failed_claim_check_stops_the_lesson(deps):
+    class Contradicting:
+        def check(self, lesson, chunks):
+            return ClaimReport("fail", ["says the sun is cold"])
+
+    deps.claim_checker = Contradicting()
+    with pytest.raises(GenerationFailed):
+        ask(deps)
+
+
+def test_strict_reading_level_retries_then_fails():
+    # An impossible ceiling makes every lesson "too hard", so strict mode must give up.
+    deps = build_deps(make_settings(reading_level_strict=True, max_reading_grade=-50, max_retries=1))
+    with pytest.raises(GenerationFailed):
+        ask(deps)
+    assert deps.llm.calls == 2
+
+
+def test_non_strict_reading_level_only_warns():
+    deps = build_deps(make_settings(reading_level_strict=False, max_reading_grade=-50))
+    assert isinstance(ask(deps), Lesson)

@@ -1,0 +1,74 @@
+"""
+All settings in one place. Every field has a default, so the app starts with no .env file.
+Override any field with an environment variable of the same name in UPPER_CASE
+(for example LLM_MODE=vllm) or by putting it in backend/.env.
+"""
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# app/config.py -> parents[0]=app, [1]=backend, [2]=repo root (Little-Learners)
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+# Frontend subject names -> subject names used in Obaidullah's data.
+# None = "no matching articles exist, so search without a subject filter".
+# OPEN TEAM QUESTION: the frontend has "Science", the data has "Social Science".
+SUBJECT_TO_DATA: dict[str, str | None] = {
+    "English": "English",
+    "Math": "Mathematics",
+    "Geography": "Geography",
+    "Computer": "Computer Science",
+    "Science": None,
+}
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    # logging
+    log_level: str = "INFO"
+    log_file: str = ""  # empty = console only
+
+    # web
+    frontend_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    # language model
+    llm_mode: str = "mock"  # "mock" or "vllm"
+    llm_base_url: str = "http://localhost:8001/v1"
+    llm_model: str = ""
+    llm_api_key: str = "not-needed"
+    llm_timeout_s: float = 35
+    llm_temperature: float = 0.4
+    llm_max_tokens: int = 2048
+    llm_json_mode: bool = True
+    mock_fail_first: int = 0  # MockLLM returns broken output for the first N calls
+
+    # pipeline
+    max_retries: int = 2  # extra attempts after the first one
+    max_reading_grade: float = 5.0
+    reading_level_strict: bool = False  # False: only warn. True: retry when too hard.
+
+    # safety and retrieval
+    safety_mode: str = "real"  # "real" or "stub"
+    retriever_mode: str = "stub"  # "real" or "stub"
+    index_dir: Path = REPO_ROOT / "data" / "index"
+    embedding_model: str = "Qwen/Qwen3-Embedding-0.6B"
+    retrieval_k: int = 4
+
+    # cache
+    cache_enabled: bool = True
+    cache_max_items: int = 200
+
+    # folders
+    samples_dir: Path = REPO_ROOT / "shared" / "samples"
+    prompts_dir: Path = REPO_ROOT / "backend" / "prompts"
+
+    @property
+    def frontend_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.frontend_origins.split(",") if o.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

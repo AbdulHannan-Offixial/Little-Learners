@@ -1,0 +1,16 @@
+from fastapi import APIRouter, Request
+
+router = APIRouter()
+
+
+@router.get("/health")
+def health(request: Request) -> dict:
+    deps = request.app.state.deps
+    s = deps.settings
+    return {
+        "status": "ok",
+        "llm_mode": s.llm_mode,
+        "safety_mode": s.safety_mode,
+        "retriever_mode": s.retriever_mode,
+        "retriever_ready": bool(getattr(deps.retriever, "ready", False)),
+    }

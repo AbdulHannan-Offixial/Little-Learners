@@ -1,0 +1,7 @@
+Topic: {topic}
+Subject: {subject}
+{care_note}
+REFERENCE TEXT:
+{context}
+
+Write the lesson as one JSON object.

@@ -6,7 +6,7 @@ Rules:
   * The pipeline ONLY talks to safety and retrieval through the functions below.
   * Until the real versions exist, `safety/stub.py` and `retrieval/stub.py`
     provide fake versions with the same signatures.
-  * To swap in the real code, change one import in app/pipeline/runner.py.
+  * To swap in the real code, change one setting (SAFETY_MODE / RETRIEVER_MODE).
   * Do not change a signature without telling the other two.
 """
 from __future__ import annotations
@@ -22,6 +22,7 @@ class SafetyResult:
     reason: str = ""                                # short internal reason (for logs)
     message: str = ""                               # kid-friendly text shown if refused
     suggestions: list[str] = field(default_factory=list)  # safe topics to offer instead
+    decision: str = "ALLOW"                         # ALLOW, ALLOW_WITH_CARE or BLOCK
 
 
 class SafetyChecker(Protocol):
