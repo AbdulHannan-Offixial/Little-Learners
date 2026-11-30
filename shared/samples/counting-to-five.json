@@ -1,0 +1,37 @@
+{
+  "title": "Counting to Five",
+  "subject": "Math",
+  "emoji": "🔢",
+  "blocks": [
+    {
+      "type": "story",
+      "emoji": "🍎",
+      "text": "Mia picked some apples from the tree. Let’s count them together!"
+    },
+    {
+      "type": "counting",
+      "emoji": "🍎",
+      "count": 5,
+      "prompt": "Tap each apple to count it."
+    },
+    {
+      "type": "numberline",
+      "prompt": "Help the frog jump to 4.",
+      "min": 0,
+      "max": 6,
+      "start": 0,
+      "target": 4
+    },
+    {
+      "type": "quiz",
+      "question": "Mia has 3 apples and picks 2 more. How many now?",
+      "options": [
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": 1,
+      "explanation": "3 and 2 more makes 5!"
+    }
+  ]
+}

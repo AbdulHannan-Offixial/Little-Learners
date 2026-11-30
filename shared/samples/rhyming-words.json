@@ -1,0 +1,61 @@
+{
+  "title": "Rhyming Words",
+  "subject": "English",
+  "emoji": "📚",
+  "blocks": [
+    {
+      "type": "story",
+      "emoji": "🐱",
+      "text": "A cat sat on a hat. Cat and hat sound the same at the end. Words like that are called rhymes!"
+    },
+    {
+      "type": "match",
+      "prompt": "Match the words that rhyme.",
+      "pairs": [
+        {
+          "left": "Cat",
+          "right": "Hat"
+        },
+        {
+          "left": "Dog",
+          "right": "Log"
+        },
+        {
+          "left": "Sun",
+          "right": "Fun"
+        }
+      ]
+    },
+    {
+      "type": "flashcard",
+      "cards": [
+        {
+          "emoji": "🐱",
+          "front": "Cat",
+          "back": "Rhymes with hat"
+        },
+        {
+          "emoji": "🐶",
+          "front": "Dog",
+          "back": "Rhymes with log"
+        },
+        {
+          "emoji": "☀️",
+          "front": "Sun",
+          "back": "Rhymes with fun"
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "question": "Which word rhymes with “bee”?",
+      "options": [
+        "Tree",
+        "Dog",
+        "Cup"
+      ],
+      "answer": 0,
+      "explanation": "Bee and tree end with the same sound."
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Our Planet Earth",
+  "subject": "Geography",
+  "emoji": "🌍",
+  "blocks": [
+    {
+      "type": "story",
+      "emoji": "🌍",
+      "text": "We live on a big round planet called Earth. It has land, like mountains and deserts, and lots of water, like oceans and rivers."
+    },
+    {
+      "type": "quiz",
+      "question": "Which covers more of Earth?",
+      "options": [
+        "Land",
+        "Water"
+      ],
+      "answer": 1,
+      "explanation": "Oceans cover about 7 out of every 10 parts of Earth."
+    }
+  ]
+}

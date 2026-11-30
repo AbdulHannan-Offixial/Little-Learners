@@ -1,0 +1,36 @@
+{
+  "title": "What Is a Computer?",
+  "subject": "Computer",
+  "emoji": "💻",
+  "blocks": [
+    {
+      "type": "explainer",
+      "title": "How a computer works",
+      "steps": [
+        {
+          "emoji": "⌨️",
+          "text": "Input: you tell the computer something, like typing."
+        },
+        {
+          "emoji": "🧠",
+          "text": "Process: the computer works it out."
+        },
+        {
+          "emoji": "🖥️",
+          "text": "Output: it shows you the answer on the screen."
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "question": "Which one is an input device?",
+      "options": [
+        "Keyboard",
+        "Screen",
+        "Speaker"
+      ],
+      "answer": 0,
+      "explanation": "You use a keyboard to send things in."
+    }
+  ]
+}

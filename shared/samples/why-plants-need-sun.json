@@ -1,0 +1,73 @@
+{
+  "title": "Why Plants Need Sun",
+  "subject": "Science",
+  "emoji": "🌱",
+  "blocks": [
+    {
+      "type": "explainer",
+      "title": "How a plant grows",
+      "steps": [
+        {
+          "emoji": "💧",
+          "text": "Roots drink water from the soil."
+        },
+        {
+          "emoji": "☀️",
+          "text": "Leaves catch sunlight."
+        },
+        {
+          "emoji": "🌿",
+          "text": "The plant uses water and sunlight to make food and grow."
+        }
+      ]
+    },
+    {
+      "type": "match",
+      "prompt": "Match each plant part to its job.",
+      "pairs": [
+        {
+          "left": "Roots",
+          "right": "Drink water"
+        },
+        {
+          "left": "Leaves",
+          "right": "Catch sunlight"
+        },
+        {
+          "left": "Stem",
+          "right": "Holds the plant up"
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "prompt": "Tap the numbers on the tree.",
+      "emoji": "🌳",
+      "labels": [
+        {
+          "x": 45,
+          "y": 32,
+          "name": "Leaves",
+          "info": "Leaves catch sunlight to make food."
+        },
+        {
+          "x": 50,
+          "y": 80,
+          "name": "Trunk",
+          "info": "The trunk holds the tree up and carries water."
+        }
+      ]
+    },
+    {
+      "type": "quiz",
+      "question": "What do plants need to make food?",
+      "options": [
+        "Sunlight",
+        "Candy",
+        "Snow"
+      ],
+      "answer": 0,
+      "explanation": "Plants use sunlight, water and air to make food."
+    }
+  ]
+}
