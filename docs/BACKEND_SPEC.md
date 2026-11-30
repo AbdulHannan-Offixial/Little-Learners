@@ -495,3 +495,17 @@ Required tests:
 4. Setting `RETRIEVER_MODE=real` (with retrieval packages installed) returns real chunks from
    `data/index`, visible in the log line (`chunks=4`).
 5. Setting `LLM_MODE=vllm` plus `LLM_BASE_URL`/`LLM_MODEL` is the only change needed for the real model.
+
+---------------------------------------------------------------------------------------------------
+## 17. Implementation notes (where the finished code differs slightly from the text above)
+
+- `app/safety/messages.py` holds `REFUSAL_MESSAGE` and `SAFE_SUGGESTIONS`; `adapter.py` re-exports them.
+  (So the stub never has to import Obaidullah's engine.)
+- `stages.py` defines `EmptyRequest(ValueError)`. The route catches ONLY that, because pydantic's
+  `ValidationError` is also a `ValueError` and must not be turned into a 422 by accident.
+- `OpenAICompatLLM` takes an optional `transport` argument (used by tests with `httpx.MockTransport`).
+- `FaissRetriever` refuses to load if the number of vectors in `lessons.faiss` differs from the number of
+  records in `metadata.json` (it logs why and returns no chunks). The real-index test only runs when you set
+  `RUN_REAL_RETRIEVAL=1`, so a normal `pytest` never downloads the embedding model.
+- `tests/__init__.py` exists so `from tests.conftest import ...` works.
+- Placeholders in the user prompt are replaced in one pass (`re.sub`), so a topic such as "{context}" stays literal.
