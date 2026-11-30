@@ -2,9 +2,9 @@
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = Path(__file__).resolve().parent.parent
 
-FILE = ROOT / "data" / "processed" / "chunks.jsonl"
+FILE = DATA_DIR / "processed" / "chunks.jsonl"
 
 required = [
     "id", "subject", "title",

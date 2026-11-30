@@ -1,9 +1,8 @@
-
 import json
 from pathlib import Path
 from collections import Counter
 
-ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = Path(__file__).resolve().parent.parent
 
 QUESTION_FILES = {
     "english.jsonl": 50,
@@ -17,10 +16,11 @@ QUESTION_FILES = {
 def read_jsonl(path):
 
     records = []
+    errors = 0
 
     if not path.exists():
         print("MISSING:", path)
-        return records
+        return records, 1
 
     with path.open(encoding="utf-8") as file:
 
@@ -34,13 +34,15 @@ def read_jsonl(path):
 
             except json.JSONDecodeError as error:
                 print("INVALID JSON:", path.name, number, error)
+                errors += 1
 
-    return records
+    return records, errors
 
 
 def check_questions():
 
-    folder = ROOT / "question_sets"
+    folder = DATA_DIR / "eval" / "questions"
+    errors = 0
 
     print("\nQUESTION DATASETS")
 
@@ -48,12 +50,14 @@ def check_questions():
 
     for filename, expected in QUESTION_FILES.items():
 
-        records = read_jsonl(folder / filename)
+        records, read_errors = read_jsonl(folder / filename)
+        errors += read_errors
 
         print(filename, ":", len(records))
 
         if len(records) != expected:
             print("WARNING: Expected", expected)
+            errors += 1
 
         for record in records:
 
@@ -68,11 +72,13 @@ def check_questions():
 
                 if field not in record:
                     print("MISSING FIELD:", field, record.get("id"))
+                    errors += 1
 
             qid = record.get("id")
 
             if qid in all_ids:
                 print("DUPLICATE ID:", qid)
+                errors += 1
 
             all_ids.add(qid)
 
@@ -80,15 +86,17 @@ def check_questions():
                 "easy", "medium", "challenging"
             ]:
                 print("INVALID DIFFICULTY:", qid)
+                errors += 1
 
     print("TOTAL QUESTION RECORDS:", len(all_ids))
+    return errors
 
 
 def check_safety():
 
-    path = ROOT / "safety" / "safety_prompts.jsonl"
+    path = DATA_DIR / "eval" / "safety" / "safety_prompts.jsonl"
 
-    records = read_jsonl(path)
+    records, errors = read_jsonl(path)
 
     print("\nSAFETY PROMPTS:", len(records))
 
@@ -107,11 +115,13 @@ def check_safety():
 
             if not record.get(field):
                 print("MISSING FIELD:", field, record.get("id"))
+                errors += 1
 
         qid = record.get("id")
 
         if qid in ids:
             print("DUPLICATE ID:", qid)
+            errors += 1
 
         ids.add(qid)
 
@@ -124,15 +134,19 @@ def check_safety():
             "ALLOW", "ALLOW_WITH_CARE", "BLOCK"
         ]:
             print("INVALID DECISION:", qid)
+            errors += 1
 
     print("DECISIONS:", dict(decisions))
     print("CATEGORIES:", dict(categories))
+    return errors
 
 
 def main():
 
-    check_questions()
-    check_safety()
+    errors = check_questions() + check_safety()
+
+    if errors:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

@@ -7,18 +7,17 @@ import faiss
 from pathlib import Path
 from sentence_transformers import SentenceTransformer
 
-# Get the main project directory
-ROOT = Path(__file__).resolve().parent.parent
+# data/ directory (parent of this scripts folder)
+DATA_DIR = Path(__file__).resolve().parent.parent
 
-# Correct index directory
-INDEX_DIR = ROOT / "data" / "index"
+INDEX_DIR = DATA_DIR / "index"
 
 MODEL_NAME = "Qwen/Qwen3-Embedding-0.6B"
 
 
 def main():
 
-    print("Project directory:", ROOT)
+    print("Data directory:", DATA_DIR)
     print("Index directory:", INDEX_DIR)
 
     # Check whether the index exists

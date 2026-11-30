@@ -4,15 +4,16 @@ import sys
 from pathlib import Path
 from collections import Counter
 
-ROOT = Path(__file__).resolve().parent.parent
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = BACKEND_DIR.parent
 
-sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(BACKEND_DIR))
 
-from safety_engine import classify_input, classify_output
+from app.safety.safety_engine import classify_input, classify_output
 
-INPUT_FILE = ROOT / "safety" / "safety_prompts.jsonl"
-
-OUTPUT_FILE = ROOT / "safety" / "output_safety_tests.jsonl"
+EVAL_SAFETY = PROJECT_ROOT / "data" / "eval" / "safety"
+INPUT_FILE = EVAL_SAFETY / "safety_prompts.jsonl"
+OUTPUT_FILE = EVAL_SAFETY / "output_safety_tests.jsonl"
 
 
 def load_jsonl(path):

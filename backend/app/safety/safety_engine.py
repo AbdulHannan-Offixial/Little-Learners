@@ -3,9 +3,7 @@ import json
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-
-WORD_LIST = ROOT / "safety" / "word_lists.json"
+WORD_LIST = Path(__file__).resolve().parent / "word_lists.json"
 
 
 with WORD_LIST.open(encoding="utf-8") as file:

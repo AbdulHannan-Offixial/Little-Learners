@@ -4,11 +4,10 @@ import re
 from pathlib import Path
 from bs4 import BeautifulSoup
 
-ROOT = Path(__file__).resolve().parent
+DATA_DIR = Path(__file__).resolve().parent.parent
 
-
-RAW = ROOT / "data" / "raw"
-PROCESSED = ROOT / "data" / "processed"
+RAW = DATA_DIR / "raw"
+PROCESSED = DATA_DIR / "processed"
 
 PROCESSED.mkdir(parents=True, exist_ok=True)
 

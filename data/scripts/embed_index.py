@@ -6,11 +6,11 @@ import faiss
 from pathlib import Path
 from sentence_transformers import SentenceTransformer
 
-ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = Path(__file__).resolve().parent.parent
 
-CHUNKS = ROOT / "data" / "processed" / "chunks.jsonl"
+CHUNKS = DATA_DIR / "processed" / "chunks.jsonl"
 
-INDEX_DIR = ROOT / "data" / "index"
+INDEX_DIR = DATA_DIR / "index"
 
 INDEX_DIR.mkdir(parents=True, exist_ok=True)
 
