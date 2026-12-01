@@ -27,10 +27,17 @@ class FaissRetriever:
     # After a failed load, wait this many seconds before trying again (transient download/disk errors).
     RETRY_AFTER_S = 60
 
-    def __init__(self, index_dir: Path, model_name: str, subject_map: dict[str, str | None]) -> None:
+    def __init__(
+        self,
+        index_dir: Path,
+        model_name: str,
+        subject_map: dict[str, str | None],
+        min_score: float = 0.0,
+    ) -> None:
         self.index_dir = Path(index_dir)
         self.model_name = model_name
         self.subject_map = subject_map
+        self.min_score = min_score
         self._load_lock = threading.Lock()
         self._search_lock = threading.Lock()
         self._loaded = False
@@ -112,13 +119,16 @@ class FaissRetriever:
             record = self._records[int(position)]
             if wanted and record.get("subject") != wanted:
                 continue
+            score_f = float(score)
+            if score_f < self.min_score:
+                continue
             label = SOURCE_LABELS.get(record.get("source", ""), record.get("source", ""))
             chunks.append(
                 Chunk(
                     text=record["text"],
                     source=f"{label}: {record.get('title', '')}",
                     url=record.get("source_url", ""),
-                    score=float(score),
+                    score=score_f,
                 )
             )
             if len(chunks) >= k:

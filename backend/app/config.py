@@ -55,6 +55,7 @@ class Settings(BaseSettings):
     index_dir: Path = REPO_ROOT / "data" / "index"
     embedding_model: str = "Qwen/Qwen3-Embedding-0.6B"
     retrieval_k: int = 4
+    retrieval_min_score: float = 0.45  # drop FAISS hits weaker than this (cosine / IP score)
 
     # cache
     cache_enabled: bool = True

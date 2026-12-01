@@ -38,7 +38,12 @@ def build_deps(settings: Settings) -> PipelineDeps:
     if settings.retriever_mode == "real":
         from app.retrieval.adapter import FaissRetriever
 
-        retriever: Retriever = FaissRetriever(settings.index_dir, settings.embedding_model, SUBJECT_TO_DATA)
+        retriever: Retriever = FaissRetriever(
+            settings.index_dir,
+            settings.embedding_model,
+            SUBJECT_TO_DATA,
+            min_score=settings.retrieval_min_score,
+        )
     elif settings.retriever_mode == "stub":
         from app.retrieval.stub import StubRetriever
 
