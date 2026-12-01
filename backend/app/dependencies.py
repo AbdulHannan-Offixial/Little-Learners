@@ -12,6 +12,13 @@ from app.llm.factory import make_llm
 from app.verification.claim_check import ClaimChecker, StubClaimChecker
 
 
+class _RetrievalModeLLM:
+    """Placeholder so llm_mode=retrieval never builds MockLLM / OpenAICompatLLM."""
+
+    def generate(self, system: str, user: str) -> str:
+        raise RuntimeError("LLM must not be called in llm_mode=retrieval")
+
+
 @dataclass
 class PipelineDeps:
     settings: Settings
@@ -51,11 +58,20 @@ def build_deps(settings: Settings) -> PipelineDeps:
     else:
         raise ValueError(f"Unknown RETRIEVER_MODE '{settings.retriever_mode}'. Use 'real' or 'stub'.")
 
+    if settings.llm_mode == "retrieval":
+        llm: LLMClient = _RetrievalModeLLM()
+    elif settings.llm_mode in ("mock", "vllm"):
+        llm = make_llm(settings)
+    else:
+        raise ValueError(
+            f"Unknown LLM_MODE '{settings.llm_mode}'. Use 'mock', 'vllm' or 'retrieval'."
+        )
+
     return PipelineDeps(
         settings=settings,
         safety=safety,
         retriever=retriever,
-        llm=make_llm(settings),
+        llm=llm,
         claim_checker=StubClaimChecker(),
         cache=LessonCache(settings.cache_max_items) if settings.cache_enabled else None,
     )

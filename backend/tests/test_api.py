@@ -76,3 +76,40 @@ def test_cors_does_not_allow_other_origins(client):
         headers={"Origin": "http://evil.example", "Access-Control-Request-Method": "POST"},
     )
     assert response.headers.get("access-control-allow-origin") is None
+
+
+def test_retrieval_mode_lesson_and_health():
+    from fastapi.testclient import TestClient
+
+    from app.interfaces import Chunk
+    from app.main import create_app
+    from tests.conftest import make_settings
+
+    settings = make_settings(llm_mode="retrieval")
+
+    class FakeRetriever:
+        ready = True
+
+        def retrieve(self, topic, subject=None, k=4):
+            return [
+                Chunk(
+                    text=(
+                        "A noun names a person or a thing. Verbs tell about an action. "
+                        "Adjectives describe a noun carefully. Pronouns can replace a noun."
+                    ),
+                    source="Simple English Wikipedia: Noun",
+                    score=0.9,
+                )
+            ]
+
+    with TestClient(create_app(settings)) as test_client:
+        test_client.app.state.deps.retriever = FakeRetriever()
+        health = test_client.get("/health")
+        assert health.status_code == 200
+        assert health.json()["llm_mode"] == "retrieval"
+
+        response = test_client.post("/api/lesson", json={"topic": "nouns", "subject": "English"})
+        assert response.status_code == 200
+        body = response.json()
+        assert {"title", "subject", "emoji", "blocks"} <= set(body)
+        assert body["blocks"] and "refused" not in body

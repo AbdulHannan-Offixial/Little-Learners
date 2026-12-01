@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     frontend_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # language model
-    llm_mode: str = "mock"  # "mock" or "vllm"
+    llm_mode: str = "mock"  # "mock" | "vllm" | "retrieval"
     llm_base_url: str = "http://localhost:8001/v1"
     llm_model: str = ""
     llm_api_key: str = "not-needed"
