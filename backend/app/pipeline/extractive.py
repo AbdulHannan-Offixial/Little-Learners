@@ -8,6 +8,7 @@ import re
 import unicodedata
 
 from app.interfaces import Chunk
+from app.verification.reading_level import count_syllables
 
 _CITATION = re.compile(r"\[\d+\]")
 _ROUND_PARENS = re.compile(r"\([^)]*\)")
@@ -308,8 +309,20 @@ def _is_usable(sentence: str) -> bool:
     if not _latin_letters_only(sentence):
         return False
     words = sentence.split()
-    if not (4 <= len(words) <= 22):
+    if not (4 <= len(words) <= 16):
         return False
+    four_plus = 0
+    for raw in words:
+        letters = re.sub(r"[^A-Za-z]", "", raw)
+        if not letters:
+            continue
+        syl = count_syllables(letters)
+        if syl >= 5:
+            return False
+        if syl >= 4:
+            four_plus += 1
+            if four_plus > 1:
+                return False
     return True
 
 

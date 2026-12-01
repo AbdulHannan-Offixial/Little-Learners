@@ -65,6 +65,58 @@ def test_drops_long_sentences():
     assert "Cats are soft animals." in joined
 
 
+def test_drops_sentence_of_twenty_words():
+    # Capitalized so length is the only reject reason under the new 4–16 limit.
+    twenty = "Word " + " ".join(["word"] * 19) + "."
+    chunks = [
+        _chunk(
+            f"Cats are soft animals. {twenty} Dogs can be friendly pets. Birds can fly high above."
+        )
+    ]
+    lesson = build_extractive_lesson("pets", "Science", chunks)
+    assert lesson is not None
+    assert "Word word word" not in _story_joined(lesson)
+
+
+def test_drops_sentence_with_five_syllable_word():
+    chunks = [
+        _chunk(
+            "Cats are soft animals. The administrative rules are hard. "
+            "Dogs can be friendly pets. Birds can fly high above."
+        )
+    ]
+    lesson = build_extractive_lesson("pets", "Science", chunks)
+    assert lesson is not None
+    assert "administrative" not in _story_joined(lesson)
+    assert "Cats are soft animals." in _story_joined(lesson)
+
+
+def test_keeps_short_simple_sentence():
+    chunks = [
+        _chunk(
+            "Cats are soft animals. Dogs can be friendly pets. Birds can fly high above."
+        )
+    ]
+    lesson = build_extractive_lesson("pets", "Science", chunks)
+    assert lesson is not None
+    assert "Cats are soft animals." in _story_joined(lesson)
+
+
+def test_drops_sentence_with_two_four_syllable_words():
+    # "adjectives" and "carefully" are both 4 syllables under count_syllables.
+    chunks = [
+        _chunk(
+            "Cats are soft animals. Adjectives describe a noun carefully. "
+            "Dogs can be friendly pets. Birds can fly high above."
+        )
+    ]
+    lesson = build_extractive_lesson("pets", "Science", chunks)
+    assert lesson is not None
+    joined = _story_joined(lesson)
+    assert "Adjectives describe a noun carefully." not in joined
+    assert "Cats are soft animals." in joined
+
+
 def test_removes_duplicate_sentences_keeps_best_chunk_order():
     chunks = [
         _chunk("Water covers much of Earth. Rivers carry water to the sea.", source="Wiki: A", score=0.9),
@@ -115,7 +167,7 @@ def test_result_validates_against_lesson_schema():
 def test_output_sentences_come_from_chunks_except_title_and_learn_more():
     s1 = "A noun names a person place or thing."
     s2 = "Verbs tell us about an action."
-    s3 = "Adjectives describe a noun carefully."
+    s3 = "Nice words describe a noun well."
     s4 = "Pronouns can replace a noun."
     chunks = [_chunk(f"{s1} {s2} {s3} {s4}", source="Simple English Wikipedia: Noun", score=1.0)]
     lesson = build_extractive_lesson("nouns", "English", chunks)
@@ -197,7 +249,7 @@ def test_empty_topic_skips_relevance_gate():
 
 def test_relevance_gate_keeps_only_relevant_chunk_sentences():
     relevant = _chunk(
-        "A computer stores information carefully. People use computers every day. "
+        "A computer stores facts for us. People use computers every day. "
         "A keyboard helps you type words.",
         source="Wiki: Computer",
         score=0.5,
