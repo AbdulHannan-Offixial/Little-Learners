@@ -200,7 +200,8 @@ def test_retrieval_mode_returns_lesson_without_calling_llm():
     result = ask(deps, topic="rivers", subject="Geography")
     assert isinstance(result, Lesson)
     assert result.blocks
-    assert all(b.type == "story" for b in result.blocks)
+    assert result.blocks[0].type == "story"
+    assert any(b.type == "story" for b in result.blocks)
     with pytest.raises(RuntimeError, match="retrieval"):
         deps.llm.generate("s", "u")
 

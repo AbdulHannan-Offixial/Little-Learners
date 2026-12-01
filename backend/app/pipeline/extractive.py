@@ -18,6 +18,7 @@ _URL = re.compile(r"https?://|www\.", re.IGNORECASE)
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 _DIGITS_ONLY_LIST = re.compile(r"^[\d\s.,;:\-/]+$")
 _LETTERS_WORD = re.compile(r"[a-z]+")
+_LETTERS_TOKEN = re.compile(r"[A-Za-z]+")
 
 _STOPWORDS: frozenset[str] = frozenset(
     {
@@ -63,6 +64,24 @@ _STOPWORDS: frozenset[str] = frozenset(
     }
 )
 
+# Must not open the lesson when a better sentence exists.
+_BAD_OPENERS: frozenset[str] = frozenset(
+    {
+        "It",
+        "Its",
+        "They",
+        "Their",
+        "This",
+        "These",
+        "That",
+        "Those",
+        "He",
+        "She",
+        "His",
+        "Her",
+    }
+)
+
 _SUBJECT_EMOJI = {
     "English": "📚",
     "Math": "🔢",
@@ -70,6 +89,9 @@ _SUBJECT_EMOJI = {
     "Science": "🔬",
     "Computer": "💻",
 }
+
+# Leave room for an optional quiz + the Learn more story (schema max 12 blocks).
+_MAX_STORY_BLOCKS = 5
 
 
 def build_extractive_lesson(topic: str, subject: str | None, chunks: list[Chunk]) -> dict | None:
@@ -97,6 +119,8 @@ def build_extractive_lesson(topic: str, subject: str | None, chunks: list[Chunk]
     if len(sentences) < 3:
         return None
 
+    sentences = _prefer_non_pronoun_opening(sentences)
+
     resolved_subject = subject or "Science"
     title_source = (topic or "").strip() or resolved_subject
     title = title_source.title()
@@ -104,13 +128,18 @@ def build_extractive_lesson(topic: str, subject: str | None, chunks: list[Chunk]
     best_source = ordered[0].source or "our sources"
 
     blocks: list[dict] = []
-    # At most 6 story blocks, 1–2 sentences each (extras beyond 12 sentences are unused).
+    used_sentences: list[str] = []
     i = 0
-    while i < len(sentences) and len(blocks) < 6:
+    while i < len(sentences) and len(blocks) < _MAX_STORY_BLOCKS:
         take = min(2, len(sentences) - i)
-        text = " ".join(sentences[i : i + take])
-        blocks.append({"type": "story", "emoji": emoji, "text": text})
+        piece = sentences[i : i + take]
+        used_sentences.extend(piece)
+        blocks.append({"type": "story", "emoji": emoji, "text": " ".join(piece)})
         i += take
+
+    quiz = _try_make_quiz(used_sentences, topic)
+    if quiz is not None:
+        blocks.append(quiz)
 
     blocks.append(
         {
@@ -149,6 +178,95 @@ def _words_match(a: str, b: str) -> bool:
 def _chunk_is_relevant(text: str, topic_words: list[str]) -> bool:
     chunk_words = _LETTERS_WORD.findall(text.lower())
     return any(_words_match(tw, cw) for tw in topic_words for cw in chunk_words)
+
+
+def _prefer_non_pronoun_opening(sentences: list[str]) -> list[str]:
+    """Move the first non It/This/... sentence to the front; keep order if none qualify."""
+    for index, sentence in enumerate(sentences):
+        first = sentence.split()[0].rstrip(".,!?;:\"'")
+        if first not in _BAD_OPENERS:
+            if index == 0:
+                return sentences
+            return [sentence, *sentences[:index], *sentences[index + 1 :]]
+    return sentences
+
+
+def _content_letter_words(sentence: str, *, skip_first: bool) -> list[str]:
+    """5+ letter, non-stopword letter tokens (original capitalisation preserved)."""
+    tokens = _LETTERS_TOKEN.findall(sentence)
+    out: list[str] = []
+    for i, token in enumerate(tokens):
+        if skip_first and i == 0:
+            continue
+        lower = token.lower()
+        if len(lower) < 5 or lower in _STOPWORDS:
+            continue
+        out.append(token)
+    return out
+
+
+def _try_make_quiz(used_sentences: list[str], topic: str) -> dict | None:
+    if not used_sentences:
+        return None
+
+    topic_words = _topic_words(topic)
+    quiz_sentence: str | None = None
+    answer: str | None = None
+
+    for sentence in used_sentences:
+        candidates = _content_letter_words(sentence, skip_first=True)
+        if not candidates:
+            continue
+        topic_hits = [w for w in candidates if any(_words_match(w.lower(), tw) for tw in topic_words)]
+        if topic_hits:
+            # Prefer longest topic-related word.
+            answer = max(topic_hits, key=lambda w: len(w))
+        else:
+            answer = max(candidates, key=lambda w: len(w))
+        quiz_sentence = sentence
+        break
+
+    if quiz_sentence is None or answer is None:
+        return None
+
+    question_body = re.sub(rf"\b{re.escape(answer)}\b", "____", quiz_sentence, count=1)
+    question = f"Fill in the blank: {question_body}"
+
+    quiz_words_lower = {w.lower() for w in _LETTERS_TOKEN.findall(quiz_sentence)}
+    distractors: list[str] = []
+    seen_lower = {answer.lower()}
+    for sentence in used_sentences:
+        if sentence == quiz_sentence:
+            continue
+        for word in _content_letter_words(sentence, skip_first=False):
+            low = word.lower()
+            if low in seen_lower or low in quiz_words_lower:
+                continue
+            seen_lower.add(low)
+            distractors.append(word)
+            if len(distractors) >= 2:
+                break
+        if len(distractors) >= 2:
+            break
+
+    if len(distractors) < 2:
+        return None
+
+    position = len(topic) % 3
+    options: list[str | None] = [None, None, None]
+    options[position] = answer
+    wrong_iter = iter(distractors[:2])
+    for i in range(3):
+        if options[i] is None:
+            options[i] = next(wrong_iter)
+
+    return {
+        "type": "quiz",
+        "question": question,
+        "options": [str(o) for o in options],
+        "answer": position,
+        "explanation": quiz_sentence,
+    }
 
 
 def _clean_text(text: str) -> str:

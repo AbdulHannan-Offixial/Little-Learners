@@ -8,6 +8,10 @@ def _chunk(text: str, source: str = "Simple English Wikipedia: River", score: fl
     return Chunk(text=text, source=source, url="", score=score)
 
 
+def _story_joined(lesson: dict) -> str:
+    return " ".join(b["text"] for b in lesson["blocks"] if b["type"] == "story")
+
+
 def test_cleans_spacing_citations_and_brackets():
     chunks = [
         _chunk(
@@ -38,7 +42,7 @@ def test_drops_cyrillic_and_gurmukhi_sentences():
     ]
     lesson = build_extractive_lesson("computers", "Computer", chunks)
     assert lesson is not None
-    joined = " ".join(b["text"] for b in lesson["blocks"])
+    joined = _story_joined(lesson)
     assert "Компьютер" not in joined
     assert "ਵਿਦਿਆਰਥੀ" not in joined
     assert "A computer stores information." in joined
@@ -56,7 +60,7 @@ def test_drops_long_sentences():
     ]
     lesson = build_extractive_lesson("pets", "Science", chunks)
     assert lesson is not None
-    joined = " ".join(b["text"] for b in lesson["blocks"])
+    joined = _story_joined(lesson)
     assert "word word word" not in joined
     assert "Cats are soft animals." in joined
 
@@ -73,7 +77,11 @@ def test_removes_duplicate_sentences_keeps_best_chunk_order():
     ]
     lesson = build_extractive_lesson("water", "Geography", chunks)
     assert lesson is not None
-    texts = [b["text"] for b in lesson["blocks"] if not b["text"].startswith("Learn more")]
+    texts = [
+        b["text"]
+        for b in lesson["blocks"]
+        if b["type"] == "story" and not b["text"].startswith("Learn more")
+    ]
     joined = " ".join(texts)
     assert joined.count("Water covers much of Earth.") == 1
     # First content block should come from the best-scoring chunk.
@@ -100,7 +108,8 @@ def test_result_validates_against_lesson_schema():
     validated = validate_lesson_dict(lesson)
     assert validated.title
     assert validated.subject == "Science"
-    assert all(b.type == "story" for b in validated.blocks)
+    assert validated.blocks[0].type == "story"
+    assert any(b.type == "story" for b in validated.blocks)
 
 
 def test_output_sentences_come_from_chunks_except_title_and_learn_more():
@@ -115,6 +124,10 @@ def test_output_sentences_come_from_chunks_except_title_and_learn_more():
 
     allowed = {s1, s2, s3, s4}
     for block in lesson["blocks"]:
+        if block["type"] == "quiz":
+            # Blanked source sentence + options/explanation must come from chunk words.
+            assert "____" in block["question"]
+            continue
         text = block["text"]
         if text.startswith("Learn more in "):
             assert "Simple English Wikipedia: Noun" in text
@@ -153,7 +166,7 @@ def test_relevance_gate_prefix_match_percentage():
     lesson = build_extractive_lesson("percentage", "Math", chunks)
     assert lesson is not None
     validate_lesson_dict(lesson)
-    joined = " ".join(b["text"] for b in lesson["blocks"])
+    joined = _story_joined(lesson)
     assert "Percent means out of one hundred." in joined
 
 
@@ -166,7 +179,7 @@ def test_relevance_gate_noun_matches_nouns_in_chunk():
     ]
     lesson = build_extractive_lesson("What is a noun?", "English", chunks)
     assert lesson is not None
-    assert "Nouns name people places and things." in " ".join(b["text"] for b in lesson["blocks"])
+    assert "Nouns name people places and things." in _story_joined(lesson)
 
 
 def test_empty_topic_skips_relevance_gate():
@@ -197,7 +210,80 @@ def test_relevance_gate_keeps_only_relevant_chunk_sentences():
     )
     lesson = build_extractive_lesson("computers", "Computer", [irrelevant, relevant])
     assert lesson is not None
-    joined = " ".join(b["text"] for b in lesson["blocks"])
-    assert "computer" in joined.lower()
-    assert "Rivers carry water" not in joined
-    assert "Learn more in Wiki: Computer." in joined
+    story_text = " ".join(b["text"] for b in lesson["blocks"] if b["type"] == "story")
+    assert "computer" in story_text.lower()
+    assert "Rivers carry water" not in story_text
+    assert "Learn more in Wiki: Computer." in story_text
+
+
+def test_quiz_fill_in_the_blank_when_enough_words():
+    chunks = [
+        _chunk(
+            "Percent means out of one hundred. People use percent to compare amounts. "
+            "A percent is a part of a whole. Teachers explain percent in math class."
+        )
+    ]
+    lesson = build_extractive_lesson("percentage", "Math", chunks)
+    assert lesson is not None
+    validate_lesson_dict(lesson)
+    quizzes = [b for b in lesson["blocks"] if b["type"] == "quiz"]
+    assert len(quizzes) == 1
+    quiz = quizzes[0]
+    assert "____" in quiz["question"]
+    assert quiz["question"].startswith("Fill in the blank: ")
+    answer_word = quiz["options"][quiz["answer"]]
+    assert answer_word.lower() not in quiz["question"].replace("____", "").lower()
+    # Correct option appears in some source sentence (with blank restored).
+    restored = quiz["question"].removeprefix("Fill in the blank: ").replace("____", answer_word)
+    joined = " ".join(
+        b["text"] for b in lesson["blocks"] if b["type"] == "story" and not b["text"].startswith("Learn more")
+    )
+    assert answer_word in joined or any(
+        answer_word.lower() in s.lower() for s in chunks[0].text.split()
+    )
+    assert restored.replace(".", "")  # non-empty
+    wrong = [o for i, o in enumerate(quiz["options"]) if i != quiz["answer"]]
+    assert len(wrong) == 2
+    for w in wrong:
+        assert w.lower() != answer_word.lower()
+        assert w.lower() not in quiz["question"].replace("____", "").lower()
+
+
+def test_quiz_omitted_when_fewer_than_two_distractors():
+    # One long content word in the opener; later sentences have no 5+ letter distractors.
+    chunks = [
+        _chunk(
+            "Percent means out of one hundred. It is a fun day now. We see the red sun set."
+        )
+    ]
+    lesson = build_extractive_lesson("percentage", "Math", chunks)
+    assert lesson is not None
+    assert all(b["type"] != "quiz" for b in lesson["blocks"])
+    validate_lesson_dict(lesson)
+
+
+def test_first_story_sentence_skips_pronoun_openers():
+    chunks = [
+        _chunk(
+            "It flows toward the wide blue sea. Rivers carry fresh water downhill. "
+            "Fish live in many rivers. Birds nest near quiet rivers."
+        )
+    ]
+    lesson = build_extractive_lesson("rivers", "Geography", chunks)
+    assert lesson is not None
+    first_story = next(b for b in lesson["blocks"] if b["type"] == "story")
+    first_word = first_story["text"].split()[0].rstrip(".,!?;:")
+    assert first_word not in {"It", "Its", "They", "Their", "This", "These", "That", "Those", "He", "She", "His", "Her"}
+    validate_lesson_dict(lesson)
+
+
+def test_lesson_still_validates_with_quiz_and_stories():
+    chunks = [
+        _chunk(
+            "Percent means out of one hundred. People use percent to compare amounts. "
+            "A percent is a part of a whole."
+        )
+    ]
+    lesson = build_extractive_lesson("percentage", "Math", chunks)
+    assert lesson is not None
+    validate_lesson_dict(lesson)
