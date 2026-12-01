@@ -13,6 +13,10 @@ def test_defaults_load_without_env_file():
     assert s.cache_enabled is True
 
 
+def test_retrieval_min_score_default_is_0_45():
+    assert Settings(_env_file=None).retrieval_min_score == 0.45
+
+
 def test_environment_variable_overrides_default(monkeypatch):
     monkeypatch.setenv("LLM_MODE", "vllm")
     monkeypatch.setenv("MAX_RETRIES", "0")

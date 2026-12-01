@@ -3,19 +3,40 @@ The whole lesson pipeline in ONE function. The HTTP layer only turns its result 
 
   normalize -> cache -> safety(input) -> retrieve -> prompt -> LLM (+retry, validate)
   -> reading level -> claim check -> safety(output) -> cache -> Lesson
+
+When llm_mode=retrieval, the LLM step is replaced by build_extractive_lesson (no model call).
 """
 import logging
 import time
 
 from app.dependencies import PipelineDeps
+from app.pipeline.extractive import build_extractive_lesson
 from app.pipeline.retry import GenerationFailed, generate_valid_lesson
-from app.pipeline.stages import build_prompt, lesson_texts, make_cache_key, normalize_request
+from app.pipeline.stages import (
+    build_prompt,
+    lesson_texts,
+    make_cache_key,
+    normalize_request,
+    sanitize_lesson_dict,
+)
 from app.safety.messages import REFUSAL_MESSAGE, SAFE_SUGGESTIONS
 from app.schemas.api import LessonRequest, Refusal
 from app.schemas.lesson import Lesson
 from app.verification.reading_level import reading_level
+from app.verification.schema_check import validate_lesson_dict
 
 logger = logging.getLogger("lessons.pipeline")
+
+EXTRACTIVE_REFUSAL_MESSAGE = (
+    "I don't have a lesson about that yet, but I can teach you about these!"
+)
+EXTRACTIVE_SUGGESTIONS = [
+    "What is a noun?",
+    "What is a verb?",
+    "What is addition?",
+    "What is a government?",
+    "What is a computer network?",
+]
 
 
 def _refusal(safety_result) -> Refusal:
@@ -56,13 +77,22 @@ def run_pipeline(req: LessonRequest, deps: PipelineDeps, request_id: str = "-") 
         logger.exception("retrieval failed; continuing without reference text")
         chunks = []
 
-    # 4. generate + validate (retries inside)
-    care = safety.decision == "ALLOW_WITH_CARE"
+    # 4. generate + validate
+    if settings.llm_mode == "retrieval":
+        raw = build_extractive_lesson(req.topic, req.subject, chunks)
+        if raw is None:
+            # No usable passages: friendly refusal, never cached, never call the LLM.
+            summary(cache_hit=False, safety=safety.decision, chunks=len(chunks), outcome="refused_no_passages")
+            return Refusal(message=EXTRACTIVE_REFUSAL_MESSAGE, suggestions=list(EXTRACTIVE_SUGGESTIONS))
+        lesson = validate_lesson_dict(sanitize_lesson_dict(raw, req.subject))
+        attempts = 1
+    else:
+        care = safety.decision == "ALLOW_WITH_CARE"
 
-    def system_builder(feedback: str | None) -> tuple[str, str]:
-        return build_prompt(req, chunks, care, settings.prompts_dir, feedback)
+        def system_builder(feedback: str | None) -> tuple[str, str]:
+            return build_prompt(req, chunks, care, settings.prompts_dir, feedback)
 
-    lesson, attempts = generate_valid_lesson(deps.llm, system_builder, settings, req)
+        lesson, attempts = generate_valid_lesson(deps.llm, system_builder, settings, req)
 
     # 5. checks on the finished lesson
     texts = lesson_texts(lesson)

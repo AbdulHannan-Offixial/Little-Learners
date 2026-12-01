@@ -3,7 +3,7 @@ import json
 import pytest
 
 from app.dependencies import build_deps
-from app.interfaces import SafetyResult
+from app.interfaces import Chunk, SafetyResult
 from app.pipeline.retry import GenerationFailed
 from app.pipeline.runner import run_pipeline
 from app.pipeline.stages import EmptyRequest
@@ -12,9 +12,41 @@ from app.schemas.lesson import Lesson
 from app.verification.claim_check import ClaimReport
 from tests.conftest import SAMPLES_DIR, make_settings
 
+RETRIEVAL_REFUSAL_MESSAGE = "I don't have a lesson about that yet, but I can teach you about these!"
+RETRIEVAL_SUGGESTIONS = [
+    "What is a noun?",
+    "What is a verb?",
+    "What is addition?",
+    "What is a government?",
+    "What is a computer network?",
+]
+
 
 def ask(deps, topic="Why do plants need the sun?", subject=None):
     return run_pipeline(LessonRequest(topic=topic, subject=subject), deps)
+
+
+def _good_chunks() -> list[Chunk]:
+    return [
+        Chunk(
+            text=(
+                "A river is moving water. It flows toward the sea. "
+                "People use rivers for travel and farming. Fish live in many rivers."
+            ),
+            source="Simple English Wikipedia: River",
+            score=0.9,
+        )
+    ]
+
+
+class _FixedRetriever:
+    ready = True
+
+    def __init__(self, chunks: list[Chunk]):
+        self._chunks = chunks
+
+    def retrieve(self, topic, subject=None, k=4):
+        return list(self._chunks)
 
 
 def test_success_with_the_mock(deps):
@@ -160,3 +192,62 @@ def test_strict_reading_level_retries_then_fails():
 def test_non_strict_reading_level_only_warns():
     deps = build_deps(make_settings(reading_level_strict=False, max_reading_grade=-50))
     assert isinstance(ask(deps), Lesson)
+
+
+def test_retrieval_mode_returns_lesson_without_calling_llm():
+    deps = build_deps(make_settings(llm_mode="retrieval"))
+    deps.retriever = _FixedRetriever(_good_chunks())
+    result = ask(deps, topic="rivers", subject="Geography")
+    assert isinstance(result, Lesson)
+    assert result.blocks
+    assert result.blocks[0].type == "story"
+    assert any(b.type == "story" for b in result.blocks)
+    with pytest.raises(RuntimeError, match="retrieval"):
+        deps.llm.generate("s", "u")
+
+
+def test_retrieval_mode_no_chunks_returns_refusal_and_skips_cache():
+    deps = build_deps(make_settings(llm_mode="retrieval"))
+    deps.retriever = _FixedRetriever([])
+    result = ask(deps, topic="rivers", subject="Geography")
+    assert isinstance(result, Refusal)
+    assert result.refused is True
+    assert result.message == RETRIEVAL_REFUSAL_MESSAGE
+    assert result.suggestions == RETRIEVAL_SUGGESTIONS
+    assert len(result.suggestions) == 5
+    assert len(deps.cache) == 0
+
+
+def test_retrieval_mode_unusable_chunks_returns_refusal():
+    deps = build_deps(make_settings(llm_mode="retrieval"))
+    deps.retriever = _FixedRetriever(
+        [Chunk(text="Компьютер это машина. Другая строка тоже здесь.", source="x", score=1.0)]
+    )
+    result = ask(deps, topic="computers", subject="Computer")
+    assert isinstance(result, Refusal)
+    assert result.refused is True
+    assert result.message == RETRIEVAL_REFUSAL_MESSAGE
+    assert len(result.suggestions) == 5
+    assert len(deps.cache) == 0
+
+
+def test_unknown_llm_mode_is_rejected():
+    with pytest.raises(ValueError, match="LLM_MODE"):
+        build_deps(make_settings(llm_mode="banana"))
+
+
+def test_retrieval_mode_output_safety_still_runs():
+    deps = build_deps(make_settings(llm_mode="retrieval"))
+    deps.retriever = _FixedRetriever(_good_chunks())
+
+    class OutputBlocker:
+        def check_input(self, text, age=8):
+            return SafetyResult(allowed=True)
+
+        def check_output(self, text, age=8):
+            return SafetyResult(allowed=False, decision="BLOCK")
+
+    deps.safety = OutputBlocker()
+    result = ask(deps, topic="rivers", subject="Geography")
+    assert isinstance(result, Refusal) and result.refused is True
+    assert len(deps.cache) == 0

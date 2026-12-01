@@ -20,4 +20,4 @@ def make_llm(settings: Settings) -> LLMClient:
             max_tokens=settings.llm_max_tokens,
             json_mode=settings.llm_json_mode,
         )
-    raise ValueError(f"Unknown LLM_MODE '{settings.llm_mode}'. Use 'mock' or 'vllm'.")
+    raise ValueError(f"Unknown LLM_MODE '{settings.llm_mode}'. Use 'mock', 'vllm' or 'retrieval'.")

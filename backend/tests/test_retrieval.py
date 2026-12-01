@@ -88,6 +88,68 @@ def test_faiss_retries_load_only_after_cooldown(tmp_path, monkeypatch):
     assert again == chunks
 
 
+def _fake_ready_retriever(tmp_path, monkeypatch, scores, records, **kwargs) -> FaissRetriever:
+    """Wire a FaissRetriever that never touches faiss / sentence_transformers."""
+    retriever = FaissRetriever(tmp_path, "fake-model", SUBJECT_TO_DATA, **kwargs)
+
+    class _Vec:
+        def astype(self, _dtype):
+            return self
+
+    class _Model:
+        def encode(self, _texts, **_kwargs):
+            return _Vec()
+
+    class _Index:
+        def search(self, _query, _k):
+            n = min(_k, len(scores))
+            return [scores[:n]], [list(range(n))]
+
+    def fake_load():
+        retriever._model = _Model()
+        retriever._index = _Index()
+        retriever._records = records
+
+    monkeypatch.setattr(retriever, "_load", fake_load)
+    return retriever
+
+
+def test_faiss_min_score_keeps_only_high_enough_chunks(tmp_path, monkeypatch):
+    records = [
+        {"text": "strong match about rivers", "title": "River", "source": "simple_wikipedia", "source_url": "", "subject": "Geography"},
+        {"text": "borderline match about rivers", "title": "Stream", "source": "simple_wikipedia", "source_url": "", "subject": "Geography"},
+        {"text": "weak match about rivers", "title": "Water", "source": "simple_wikipedia", "source_url": "", "subject": "Geography"},
+    ]
+    retriever = _fake_ready_retriever(
+        tmp_path, monkeypatch, scores=[0.50, 0.45, 0.40], records=records, min_score=0.45
+    )
+    chunks = retriever.retrieve("rivers", "Geography", k=4)
+    assert [c.score for c in chunks] == [0.50, 0.45]
+    assert all(c.score >= 0.45 for c in chunks)
+
+
+def test_faiss_min_score_returns_empty_when_all_below(tmp_path, monkeypatch):
+    records = [
+        {"text": "weak a", "title": "A", "source": "simple_wikipedia", "source_url": "", "subject": "Geography"},
+        {"text": "weak b", "title": "B", "source": "simple_wikipedia", "source_url": "", "subject": "Geography"},
+    ]
+    retriever = _fake_ready_retriever(
+        tmp_path, monkeypatch, scores=[0.44, 0.30], records=records, min_score=0.45
+    )
+    assert retriever.retrieve("rivers", "Geography", k=4) == []
+
+
+def test_faiss_default_min_score_drops_nothing(tmp_path, monkeypatch):
+    records = [
+        {"text": "a", "title": "A", "source": "simple_wikipedia", "source_url": "", "subject": "Geography"},
+        {"text": "b", "title": "B", "source": "simple_wikipedia", "source_url": "", "subject": "Geography"},
+    ]
+    # No min_score kwarg: old behaviour — keep every subject-matched hit up to k.
+    retriever = _fake_ready_retriever(tmp_path, monkeypatch, scores=[0.40, 0.10], records=records)
+    chunks = retriever.retrieve("rivers", "Geography", k=4)
+    assert [c.score for c in chunks] == [0.40, 0.10]
+
+
 # This test loads the real 0.6B model (a large download the first time), so it only runs when you
 # ask for it:   set RUN_REAL_RETRIEVAL=1   (Windows: $env:RUN_REAL_RETRIEVAL="1")
 @pytest.mark.skipif(os.environ.get("RUN_REAL_RETRIEVAL") != "1", reason="set RUN_REAL_RETRIEVAL=1 to run")
