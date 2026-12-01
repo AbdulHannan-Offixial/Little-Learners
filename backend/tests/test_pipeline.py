@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from app.dependencies import build_deps
@@ -8,7 +10,7 @@ from app.pipeline.stages import EmptyRequest
 from app.schemas.api import LessonRequest, Refusal
 from app.schemas.lesson import Lesson
 from app.verification.claim_check import ClaimReport
-from tests.conftest import make_settings
+from tests.conftest import SAMPLES_DIR, make_settings
 
 
 def ask(deps, topic="Why do plants need the sun?", subject=None):
@@ -90,6 +92,29 @@ def test_unsafe_output_is_refused(deps):
     result = ask(deps)
     assert isinstance(result, Refusal) and result.message and result.suggestions
     assert len(deps.cache) == 0  # a refused lesson is never cached
+
+
+def test_unsafe_title_is_refused_by_output_safety(deps):
+    # Marker appears only in the lesson title (not in block body text).
+    marker = "TITLEMARKER"
+    payload = json.loads((SAMPLES_DIR / "counting-to-five.json").read_text(encoding="utf-8"))
+    payload["title"] = f"Fun with {marker}"
+    # Ensure body text does not contain the marker, so only title inclusion matters.
+    assert marker not in json.dumps({k: v for k, v in payload.items() if k != "title"})
+
+    class TitleOnlyBlocker:
+        def check_input(self, text, age=8):
+            return SafetyResult(allowed=True)
+
+        def check_output(self, text, age=8):
+            if marker in (text or ""):
+                return SafetyResult(allowed=False, decision="BLOCK")
+            return SafetyResult(allowed=True)
+
+    deps.safety = TitleOnlyBlocker()
+    deps.llm.generate = lambda system, user: json.dumps(payload)
+    result = ask(deps, topic="counting apples")
+    assert isinstance(result, Refusal) and result.refused is True
 
 
 def test_sensitive_topic_adds_the_care_note_to_the_prompt(deps):

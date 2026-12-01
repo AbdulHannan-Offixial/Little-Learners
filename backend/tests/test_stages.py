@@ -101,6 +101,14 @@ def test_lesson_texts_cover_every_block_type(sample_lessons):
     assert "Tap each apple" in joined and "makes 5" in joined
 
 
+def test_lesson_texts_includes_the_lesson_title(sample_lessons):
+    # The frontend shows lesson.title to the child, so output safety must see it too.
+    lesson = sample_lessons[0]
+    texts = lesson_texts(lesson)
+    assert lesson.title in texts
+    assert texts[0] == lesson.title
+
+
 # ------------------------------------------------------------------- build_prompt
 def test_build_prompt_replaces_every_placeholder():
     chunks = [Chunk(text="A river is moving water.", source="Simple English Wikipedia: River")]

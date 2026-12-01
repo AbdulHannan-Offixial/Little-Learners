@@ -106,7 +106,7 @@ def sanitize_lesson_dict(data: dict, subject: str | None) -> dict:
 
 def lesson_texts(lesson: Lesson) -> list[str]:
     """Every string a child will read, in order."""
-    out: list[str] = []
+    out: list[str] = [lesson.title]
     for b in lesson.blocks:
         if b.type == "story":
             out.append(b.text)
