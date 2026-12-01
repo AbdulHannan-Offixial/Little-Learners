@@ -17,6 +17,51 @@ _MULTI_SPACE = re.compile(r"\s+")
 _URL = re.compile(r"https?://|www\.", re.IGNORECASE)
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+")
 _DIGITS_ONLY_LIST = re.compile(r"^[\d\s.,;:\-/]+$")
+_LETTERS_WORD = re.compile(r"[a-z]+")
+
+_STOPWORDS: frozenset[str] = frozenset(
+    {
+        "a",
+        "an",
+        "the",
+        "is",
+        "are",
+        "was",
+        "were",
+        "do",
+        "does",
+        "did",
+        "what",
+        "why",
+        "how",
+        "when",
+        "where",
+        "who",
+        "which",
+        "can",
+        "i",
+        "me",
+        "my",
+        "you",
+        "of",
+        "in",
+        "on",
+        "to",
+        "and",
+        "or",
+        "for",
+        "about",
+        "tell",
+        "explain",
+        "teach",
+        "learn",
+        "with",
+        "it",
+        "this",
+        "that",
+        "there",
+    }
+)
 
 _SUBJECT_EMOJI = {
     "English": "📚",
@@ -32,6 +77,12 @@ def build_extractive_lesson(topic: str, subject: str | None, chunks: list[Chunk]
     ordered = sorted(chunks, key=lambda c: c.score, reverse=True)
     if not ordered:
         return None
+
+    topic_words = _topic_words(topic)
+    if topic_words:
+        ordered = [c for c in ordered if _chunk_is_relevant(c.text, topic_words)]
+        if not ordered:
+            return None
 
     sentences: list[str] = []
     seen: set[str] = set()
@@ -75,6 +126,29 @@ def build_extractive_lesson(topic: str, subject: str | None, chunks: list[Chunk]
         "emoji": emoji,
         "blocks": blocks,
     }
+
+
+def _topic_words(topic: str) -> list[str]:
+    """Meaningful letter-words from the topic (stopwords removed). Empty -> skip the gate."""
+    return [w for w in _LETTERS_WORD.findall(topic.lower()) if w not in _STOPWORDS]
+
+
+def _words_match(a: str, b: str) -> bool:
+    if a == b:
+        return True
+    if len(a) >= 5 and len(b) >= 5 and a[:5] == b[:5]:
+        return True
+    # Short words (3–4 letters): allow one trailing "s" (nouns ↔ noun).
+    a_stem = a[:-1] if a.endswith("s") else a
+    b_stem = b[:-1] if b.endswith("s") else b
+    if len(a) in (3, 4) or len(b) in (3, 4) or len(a_stem) in (3, 4) or len(b_stem) in (3, 4):
+        return a == b_stem or b == a_stem or a_stem == b_stem
+    return False
+
+
+def _chunk_is_relevant(text: str, topic_words: list[str]) -> bool:
+    chunk_words = _LETTERS_WORD.findall(text.lower())
+    return any(_words_match(tw, cw) for tw in topic_words for cw in chunk_words)
 
 
 def _clean_text(text: str) -> str:

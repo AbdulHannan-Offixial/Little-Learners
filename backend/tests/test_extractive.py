@@ -131,3 +131,73 @@ def test_output_sentences_come_from_chunks_except_title_and_learn_more():
                 for a in allowed
             )
             assert matched, f"unexpected sentence not from chunks: {sentence!r}"
+
+
+def test_relevance_gate_rejects_unrelated_atmosphere_for_sky_blue():
+    chunks = [
+        _chunk(
+            "Earth has a layer of air around it. That air is called the atmosphere. "
+            "Weather happens in the lower atmosphere. Clouds form in the atmosphere too."
+        )
+    ]
+    assert build_extractive_lesson("Why is the sky blue?", "Science", chunks) is None
+
+
+def test_relevance_gate_prefix_match_percentage():
+    chunks = [
+        _chunk(
+            "Percent means out of one hundred. People use percent to compare amounts. "
+            "A percent is a part of a whole."
+        )
+    ]
+    lesson = build_extractive_lesson("percentage", "Math", chunks)
+    assert lesson is not None
+    validate_lesson_dict(lesson)
+    joined = " ".join(b["text"] for b in lesson["blocks"])
+    assert "Percent means out of one hundred." in joined
+
+
+def test_relevance_gate_noun_matches_nouns_in_chunk():
+    chunks = [
+        _chunk(
+            "Nouns name people places and things. A noun can be singular or plural. "
+            "Children learn nouns early in school."
+        )
+    ]
+    lesson = build_extractive_lesson("What is a noun?", "English", chunks)
+    assert lesson is not None
+    assert "Nouns name people places and things." in " ".join(b["text"] for b in lesson["blocks"])
+
+
+def test_empty_topic_skips_relevance_gate():
+    chunks = [
+        _chunk(
+            "Rivers carry water to the sea. Lakes hold fresh water too. "
+            "Rain fills rivers after a storm."
+        )
+    ]
+    # No meaningful topic words -> gate off; sentences still usable.
+    lesson = build_extractive_lesson("", "Geography", chunks)
+    assert lesson is not None
+    validate_lesson_dict(lesson)
+
+
+def test_relevance_gate_keeps_only_relevant_chunk_sentences():
+    relevant = _chunk(
+        "A computer stores information carefully. People use computers every day. "
+        "A keyboard helps you type words.",
+        source="Wiki: Computer",
+        score=0.5,
+    )
+    irrelevant = _chunk(
+        "Rivers carry water to the sea. Lakes hold fresh water too. "
+        "Rain fills rivers after a storm.",
+        source="Wiki: River",
+        score=0.99,
+    )
+    lesson = build_extractive_lesson("computers", "Computer", [irrelevant, relevant])
+    assert lesson is not None
+    joined = " ".join(b["text"] for b in lesson["blocks"])
+    assert "computer" in joined.lower()
+    assert "Rivers carry water" not in joined
+    assert "Learn more in Wiki: Computer." in joined
