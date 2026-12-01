@@ -29,6 +29,65 @@ def test_faiss_retriever_blank_topic_returns_nothing(tmp_path):
     assert retriever.retrieve("   ") == []
 
 
+def test_faiss_retries_load_only_after_cooldown(tmp_path, monkeypatch):
+    """Failed loads must not stick forever: retry after RETRY_AFTER_S, then stop once ready."""
+    clock = {"now": 1_000.0}
+    monkeypatch.setattr("app.retrieval.adapter.time.monotonic", lambda: clock["now"])
+
+    retriever = FaissRetriever(tmp_path, "fake-model", SUBJECT_TO_DATA)
+    attempts = {"n": 0}
+    record = {
+        "text": "A river is moving water.",
+        "title": "River",
+        "source": "simple_wikipedia",
+        "source_url": "",
+        "subject": "Geography",
+    }
+
+    class _Vec:
+        def astype(self, _dtype):
+            return self
+
+    class _Model:
+        def encode(self, _texts, **_kwargs):
+            return _Vec()
+
+    class _Index:
+        def search(self, _query, _k):
+            return [[0.99]], [[0]]
+
+    def fake_load():
+        attempts["n"] += 1
+        if attempts["n"] == 1:
+            raise RuntimeError("transient load failure")
+        retriever._model = _Model()
+        retriever._index = _Index()
+        retriever._records = [record]
+
+    monkeypatch.setattr(retriever, "_load", fake_load)
+
+    # a) first failure -> []; a second call inside the cooldown must not re-load
+    assert retriever.retrieve("rivers", "Geography") == []
+    assert retriever.ready is False
+    assert attempts["n"] == 1
+    clock["now"] += FaissRetriever.RETRY_AFTER_S - 1
+    assert retriever.retrieve("rivers", "Geography") == []
+    assert attempts["n"] == 1
+
+    # b) after the cooldown, retry; success -> passages and ready
+    clock["now"] += 1
+    chunks = retriever.retrieve("rivers", "Geography")
+    assert attempts["n"] == 2
+    assert retriever.ready is True
+    assert len(chunks) == 1 and "river" in chunks[0].text.lower()
+
+    # c) once loaded successfully, never load again
+    clock["now"] += FaissRetriever.RETRY_AFTER_S * 10
+    again = retriever.retrieve("rivers", "Geography")
+    assert attempts["n"] == 2
+    assert again == chunks
+
+
 # This test loads the real 0.6B model (a large download the first time), so it only runs when you
 # ask for it:   set RUN_REAL_RETRIEVAL=1   (Windows: $env:RUN_REAL_RETRIEVAL="1")
 @pytest.mark.skipif(os.environ.get("RUN_REAL_RETRIEVAL") != "1", reason="set RUN_REAL_RETRIEVAL=1 to run")

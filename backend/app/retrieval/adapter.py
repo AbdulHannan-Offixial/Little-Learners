@@ -10,6 +10,7 @@ inside the loader so the rest of the app (and the tests) work without them insta
 import json
 import logging
 import threading
+import time
 from pathlib import Path
 
 from app.interfaces import Chunk
@@ -23,6 +24,9 @@ SOURCE_LABELS = {
 
 
 class FaissRetriever:
+    # After a failed load, wait this many seconds before trying again (transient download/disk errors).
+    RETRY_AFTER_S = 60
+
     def __init__(self, index_dir: Path, model_name: str, subject_map: dict[str, str | None]) -> None:
         self.index_dir = Path(index_dir)
         self.model_name = model_name
@@ -31,6 +35,7 @@ class FaissRetriever:
         self._search_lock = threading.Lock()
         self._loaded = False
         self._ready = False
+        self._failed_at: float | None = None  # time.monotonic() of the last failed load attempt
         self._model = None
         self._index = None
         self._records: list[dict] = []
@@ -44,37 +49,47 @@ class FaissRetriever:
         """Load everything now (called at server start) so the first request is not slow."""
         self._ensure_loaded()
 
+    def _load(self) -> None:
+        """Load model + index into self. Raises on any failure (caller records timing)."""
+        import faiss  # noqa: PLC0415 (imported here on purpose)
+        from sentence_transformers import SentenceTransformer  # noqa: PLC0415
+
+        index_path = self.index_dir / "lessons.faiss"
+        meta_path = self.index_dir / "metadata.json"
+        if not index_path.is_file() or not meta_path.is_file():
+            raise FileNotFoundError(f"lessons.faiss / metadata.json not found in {self.index_dir}")
+
+        index = faiss.read_index(str(index_path))
+        records = json.loads(meta_path.read_text(encoding="utf-8"))
+        if index.ntotal != len(records):
+            raise ValueError(
+                f"index has {index.ntotal} vectors but metadata has {len(records)} records; "
+                "rebuild the index with data/scripts/embed_index.py"
+            )
+        model = SentenceTransformer(self.model_name)
+
+        self._index, self._records, self._model = index, records, model
+
     def _ensure_loaded(self) -> None:
         if self._loaded:
+            return
+        if self._failed_at is not None and (time.monotonic() - self._failed_at) < self.RETRY_AFTER_S:
             return
         with self._load_lock:
             if self._loaded:
                 return
+            if self._failed_at is not None and (time.monotonic() - self._failed_at) < self.RETRY_AFTER_S:
+                return
             try:
-                import faiss  # noqa: PLC0415 (imported here on purpose)
-                from sentence_transformers import SentenceTransformer  # noqa: PLC0415
-
-                index_path = self.index_dir / "lessons.faiss"
-                meta_path = self.index_dir / "metadata.json"
-                if not index_path.is_file() or not meta_path.is_file():
-                    raise FileNotFoundError(f"lessons.faiss / metadata.json not found in {self.index_dir}")
-
-                index = faiss.read_index(str(index_path))
-                records = json.loads(meta_path.read_text(encoding="utf-8"))
-                if index.ntotal != len(records):
-                    raise ValueError(
-                        f"index has {index.ntotal} vectors but metadata has {len(records)} records; "
-                        "rebuild the index with data/scripts/embed_index.py"
-                    )
-                model = SentenceTransformer(self.model_name)
-
-                self._index, self._records, self._model = index, records, model
+                self._load()
                 self._ready = True
-                logger.info("retrieval ready: %d chunks, model %s", len(records), self.model_name)
+                self._loaded = True
+                self._failed_at = None
+                logger.info("retrieval ready: %d chunks, model %s", len(self._records), self.model_name)
             except Exception as error:  # noqa: BLE001 (any failure must not crash the server)
                 logger.warning("retrieval unavailable, lessons will have no reference text: %s", error)
-            finally:
-                self._loaded = True
+                self._ready = False
+                self._failed_at = time.monotonic()
 
     def retrieve(self, topic: str, subject: str | None = None, k: int = 4) -> list[Chunk]:
         self._ensure_loaded()
