@@ -57,8 +57,11 @@ class Settings(BaseSettings):
     retrieval_k: int = 4
     retrieval_min_score: float = 0.45  # drop FAISS hits weaker than this (cosine / IP score)
     safety_knn_enabled: bool = True
-    safety_knn_k: int = 5
+    safety_knn_k: int = 3
+    safety_knn_floor: float = 0.5
+    safety_knn_min_words: int = 4
     safety_examples_path: Path = REPO_ROOT / "data" / "eval" / "safety" / "safety_prompts.jsonl"
+    safety_questions_dir: Path = REPO_ROOT / "data" / "eval" / "questions"
 
     # cache
     cache_enabled: bool = True

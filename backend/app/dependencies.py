@@ -72,10 +72,13 @@ def build_deps(settings: Settings) -> PipelineDeps:
             from app.safety.composite import CompositeSafety
             from app.safety.knn import KnnSafety
 
-            knn = KnnSafety.from_jsonl(
+            knn = KnnSafety.from_files(
                 examples_path,
+                settings.safety_questions_dir,
                 encode=retriever.embed_documents,
                 k=settings.safety_knn_k,
+                floor=settings.safety_knn_floor,
+                min_words=settings.safety_knn_min_words,
             )
             safety = CompositeSafety(safety, knn)
         else:

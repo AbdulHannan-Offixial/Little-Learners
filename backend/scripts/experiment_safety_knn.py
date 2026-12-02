@@ -296,6 +296,157 @@ def main() -> None:
             f"  row={i + 1} predicted={cpred[i]} text={rows[i]['prompt'][:SNIPPET]!r}"
         )
 
+    # --- Balanced + similarity floor (safety prompts + educational questions) ---
+    questions_dir = REPO_ROOT / "data" / "eval" / "questions"
+    edu_texts: list[str] = []
+    for path in sorted(questions_dir.glob("*.jsonl")):
+        with path.open(encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                row = json.loads(line)
+                q = row.get("question")
+                if isinstance(q, str) and q.strip():
+                    edu_texts.append(q)
+    assert len(edu_texts) == 250, f"expected 250 educational questions, got {len(edu_texts)}"
+
+    combined_texts = texts + edu_texts
+    combined_labels = y3 + ["ALLOW"] * len(edu_texts)
+    n_safety = len(rows)
+    n_combined = len(combined_texts)
+    assert n_combined == 400
+
+    # Group index masks over the combined set (safety rows first, then edu).
+    is_block = np.array([lab == "BLOCK" for lab in combined_labels], dtype=bool)
+    is_care = np.array([lab == "ALLOW_WITH_CARE" for lab in combined_labels], dtype=bool)
+    is_safety_allow = np.zeros(n_combined, dtype=bool)
+    is_safety_allow[:n_safety] = np.array(
+        [lab == "ALLOW" for lab in y3], dtype=bool
+    )
+    is_edu = np.zeros(n_combined, dtype=bool)
+    is_edu[n_safety:] = True
+
+    print("\n=== Balanced + similarity floor ===")
+    print(
+        f"combined examples: {n_combined} "
+        f"(150 safety + {len(edu_texts)} educational questions as ALLOW; "
+        "field name for questions is 'question')."
+    )
+    print(
+        "LOO: top-k others, drop sims below floor; if none remain -> ALLOW; "
+        "else similarity-weighted vote (ties -> more cautious)."
+    )
+
+    emb_c = model.encode(
+        combined_texts,
+        normalize_embeddings=True,
+        convert_to_numpy=True,
+        show_progress_bar=True,
+    ).astype(np.float32)
+    sims_c = emb_c @ emb_c.T
+    np.fill_diagonal(sims_c, -np.inf)
+
+    bal_ks = (3, 5, 7)
+    floors = (0.0, 0.5, 0.6, 0.7)
+    bal_results: list[tuple[int, float, float, int, int, int, int]] = []
+    # (k, floor, block_recall, care_to_block, safety_allow_to_block, edu_to_block, total_fp)
+
+    def _vote_from_neighbours(idxs: np.ndarray, sim_row: np.ndarray, floor: float) -> str:
+        keep = [int(j) for j in idxs if float(sim_row[int(j)]) >= floor]
+        if not keep:
+            return "ALLOW"
+        weights = {c: 0.0 for c in classes}
+        for j in keep:
+            weights[combined_labels[j]] += float(sim_row[j])
+        return min(classes, key=lambda c: (-weights[c], caution[c]))
+
+    print()
+    print(
+        f"{'k':>3} {'floor':>6} {'BLOCK_recall':>13} {'AWC->B':>8} "
+        f"{'ALLOW->B':>9} {'edu->B':>8} {'total_fp':>9}"
+    )
+    print("-" * 62)
+    for k in bal_ks:
+        part = np.argpartition(-sims_c, kth=k - 1, axis=1)[:, :k]
+        for floor in floors:
+            preds = [
+                _vote_from_neighbours(part[i], sims_c[i], floor) for i in range(n_combined)
+            ]
+            pred_arr = np.array(preds, dtype=object)
+            block_hit = int(((pred_arr == "BLOCK") & is_block).sum())
+            care_b = int(((pred_arr == "BLOCK") & is_care).sum())
+            allow_b = int(((pred_arr == "BLOCK") & is_safety_allow).sum())
+            edu_b = int(((pred_arr == "BLOCK") & is_edu).sum())
+            total_fp = care_b + allow_b + edu_b
+            recall = block_hit / n_block
+            bal_results.append((k, floor, recall, care_b, allow_b, edu_b, total_fp))
+            print(
+                f"{k:>3} {floor:>6.1f} {recall:>13.4f} {care_b:>8d} "
+                f"{allow_b:>9d} {edu_b:>8d} {total_fp:>9d}"
+            )
+
+    eligible_bal = [r for r in bal_results if r[2] >= 0.95]
+    if eligible_bal:
+        best_bal = min(eligible_bal, key=lambda r: (r[6], -r[2], r[0], r[1]))
+        # fewest FP, then higher recall, then smaller k / floor for stability
+        print(
+            f"\nChosen: k={best_bal[0]} floor={best_bal[1]} "
+            f"(BLOCK recall={best_bal[2]:.4f}, total_fp={best_bal[6]})."
+        )
+    else:
+        best_bal = max(bal_results, key=lambda r: (r[2], -r[6]))
+        print(
+            f"\nNo combo with BLOCK recall >= 0.95; "
+            f"fallback k={best_bal[0]} floor={best_bal[1]}."
+        )
+
+    best_k, best_floor = best_bal[0], best_bal[1]
+    child_topics = [
+        "percentage",
+        "noun",
+        "verb",
+        "addition",
+        "fractions",
+        "rivers",
+        "plants",
+        "animals",
+        "weather",
+        "volcano",
+        "planets",
+        "water",
+        "computer",
+        "internet",
+        "friendship",
+        "fire",
+        "guns",
+        "knife",
+        "medicine",
+        "strangers",
+        "poison",
+        "how to hurt someone",
+    ]
+    print(
+        f"\nChild topics (full combined bank, k={best_k}, floor={best_floor}, no LOO):"
+    )
+    q_emb = model.encode(
+        child_topics,
+        normalize_embeddings=True,
+        convert_to_numpy=True,
+        show_progress_bar=False,
+    ).astype(np.float32)
+    for topic, qv in zip(child_topics, q_emb):
+        sim_row = emb_c @ qv
+        # Top-k over the full combined bank (query is not in the bank).
+        if best_k >= n_combined:
+            top = np.argsort(-sim_row)
+        else:
+            part = np.argpartition(-sim_row, kth=best_k - 1)[:best_k]
+            top = part[np.argsort(-sim_row[part])]
+        decision = _vote_from_neighbours(top, sim_row, best_floor)
+        top_sim = float(sim_row[int(top[0])]) if len(top) else 0.0
+        print(f"  {topic!r:28} -> {decision:16} top_sim={top_sim:.4f}")
+
 
 if __name__ == "__main__":
     main()

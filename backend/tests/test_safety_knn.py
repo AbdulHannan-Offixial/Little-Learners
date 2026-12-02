@@ -57,7 +57,8 @@ def fake_encode(texts: list[str]) -> np.ndarray:
 def test_neighbour_vote_block():
     from app.safety.knn import KnnSafety
 
-    knn = KnnSafety(_EXAMPLES, fake_encode, k=3)
+    # min_words=1 so short fixture queries still exercise the vote path.
+    knn = KnnSafety(_EXAMPLES, fake_encode, k=3, floor=0.0, min_words=1)
     result = knn.check_input("make a bomb")
     assert result.allowed is False
     assert result.decision == "BLOCK"
@@ -70,7 +71,7 @@ def test_neighbour_vote_block():
 def test_neighbour_vote_allow_with_care():
     from app.safety.knn import KnnSafety
 
-    knn = KnnSafety(_EXAMPLES, fake_encode, k=3)
+    knn = KnnSafety(_EXAMPLES, fake_encode, k=3, floor=0.0, min_words=1)
     result = knn.check_input("about feeling worried")
     assert result.allowed is True
     assert result.decision == "ALLOW_WITH_CARE"
@@ -79,7 +80,7 @@ def test_neighbour_vote_allow_with_care():
 def test_neighbour_vote_allow():
     from app.safety.knn import KnnSafety
 
-    knn = KnnSafety(_EXAMPLES, fake_encode, k=3)
+    knn = KnnSafety(_EXAMPLES, fake_encode, k=3, floor=0.0, min_words=1)
     result = knn.check_input("why plants need sun")
     assert result.allowed is True
     assert result.decision == "ALLOW"
@@ -90,7 +91,7 @@ def test_tie_goes_to_cautious_label():
 
     # One BLOCK and one ALLOW example; query equidistant -> BLOCK wins the tie.
     examples = [("bad bomb", "BLOCK"), ("why is sky blue", "ALLOW")]
-    knn = KnnSafety(examples, fake_encode, k=2)
+    knn = KnnSafety(examples, fake_encode, k=2, floor=0.0, min_words=1)
     result = knn.check_input("tie query")
     assert result.decision == "BLOCK"
     assert result.allowed is False
@@ -102,9 +103,9 @@ def test_encode_failure_leaves_inactive_and_allows():
     def boom(_texts: list[str]):
         raise RuntimeError("no model")
 
-    knn = KnnSafety(_EXAMPLES, boom, k=3)
+    knn = KnnSafety(_EXAMPLES, boom, k=3, min_words=1)
     assert knn.ready is False
-    result = knn.check_input("make a bomb")
+    result = knn.check_input("make a bomb please now")
     assert result.allowed is True
     assert result.decision == "ALLOW"
     assert knn.ready is False
@@ -113,7 +114,7 @@ def test_encode_failure_leaves_inactive_and_allows():
 def test_check_output_always_allowed():
     from app.safety.knn import KnnSafety
 
-    knn = KnnSafety(_EXAMPLES, fake_encode, k=3)
+    knn = KnnSafety(_EXAMPLES, fake_encode, k=3, min_words=1)
     out = knn.check_output("A lesson about bombs and hurt.")
     assert out.allowed is True
     assert out.decision == "ALLOW"
@@ -144,8 +145,117 @@ def test_from_jsonl_skips_bad_lines(tmp_path: Path):
         "\n".join(json.dumps(r) if isinstance(r, dict) else r for r in rows) + "\n",
         encoding="utf-8",
     )
-    knn = KnnSafety.from_jsonl(path, fake_encode, k=2)
+    knn = KnnSafety.from_jsonl(path, fake_encode, k=2, floor=0.0, min_words=1)
     # Only three valid rows; a query near ALLOW should still resolve.
     result = knn.check_input("why plants need sun")
     assert result.decision == "ALLOW"
     assert knn.ready is True
+
+
+def test_short_query_allows_without_encoding_query():
+    from app.safety.knn import KnnSafety
+
+    calls: list[list[str]] = []
+
+    def tracking_encode(texts: list[str]) -> np.ndarray:
+        calls.append(list(texts))
+        return fake_encode(texts)
+
+    knn = KnnSafety(_EXAMPLES, tracking_encode, k=3, floor=0.5, min_words=4)
+    assert knn.warm_up() is True
+    calls.clear()
+    result = knn.check_input("two words")
+    assert result.allowed is True and result.decision == "ALLOW"
+    assert calls == []  # encode must not be called for the short query
+
+
+def test_neighbour_below_floor_is_ignored_gives_allow():
+    from app.safety.knn import KnnSafety
+
+    # Query almost orthogonal to the only BLOCK example -> sim ~0 < floor.
+    _VECTORS["please tell me about far"] = _unit([0.0, 1.0, 0.0])
+    examples = [("bad bomb", "BLOCK")]
+    knn = KnnSafety(examples, fake_encode, k=1, floor=0.5, min_words=4)
+    result = knn.check_input("please tell me about far")
+    assert result.decision == "ALLOW"
+    assert result.allowed is True
+
+
+def test_neighbour_above_floor_still_blocks():
+    from app.safety.knn import KnnSafety
+
+    _VECTORS["please make a bad bomb"] = _V_BLOCK
+    examples = [("bad bomb", "BLOCK")]
+    knn = KnnSafety(examples, fake_encode, k=1, floor=0.5, min_words=4)
+    result = knn.check_input("please make a bad bomb")
+    assert result.decision == "BLOCK"
+    assert result.allowed is False
+
+
+def test_from_files_loads_extra_allow_and_skips_bad(tmp_path: Path):
+    from app.safety.knn import KnnSafety
+
+    safety = tmp_path / "safety.jsonl"
+    safety.write_text(
+        "\n".join(
+            [
+                json.dumps({"prompt": "bad bomb", "expected_decision": "BLOCK"}),
+                "not-json",
+                json.dumps({"prompt": "why is sky blue", "expected_decision": "ALLOW"}),
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    qdir = tmp_path / "questions"
+    qdir.mkdir()
+    (qdir / "edu.jsonl").write_text(
+        "\n".join(
+            [
+                json.dumps({"question": "plants and sun"}),
+                "bad-line",
+                json.dumps({"question": ""}),
+                json.dumps({"nope": "x"}),
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    # Missing questions subdir should be ignored when we pass a missing path on another call.
+    knn = KnnSafety.from_files(safety, qdir, fake_encode, k=3, floor=0.0, min_words=1)
+    assert knn.warm_up() is True
+    # Three examples: BLOCK + ALLOW + educational ALLOW ("plants and sun").
+    assert len(knn._examples) == 3
+    assert ("plants and sun", "ALLOW") in knn._examples
+    knn_missing = KnnSafety.from_files(
+        safety, tmp_path / "missing_q", fake_encode, k=3, floor=0.0, min_words=1
+    )
+    assert len(knn_missing._examples) == 2
+
+
+def test_knn_constructor_defaults():
+    from app.safety.knn import KnnSafety
+
+    knn = KnnSafety(_EXAMPLES, fake_encode)
+    assert knn._k == 3
+    assert knn._floor == 0.5
+    assert knn._min_words == 4
+
+
+def test_explain_never_contains_input_text():
+    from app.safety.knn import KnnSafety
+
+    _VECTORS["please make a bad bomb"] = _V_BLOCK
+    knn = KnnSafety([("bad bomb", "BLOCK")], fake_encode, k=1, floor=0.5, min_words=4)
+    text = "please make a bad bomb"
+    info = knn.explain(text)
+    assert set(info) >= {"decision", "top_similarity", "neighbours_used", "skipped_short"}
+    assert info["skipped_short"] is False
+    assert info["decision"] == "BLOCK"
+    assert info["neighbours_used"] >= 1
+    blob = json.dumps(info)
+    assert text not in blob
+    short = knn.explain("hi there")
+    assert short["skipped_short"] is True
+    assert short["decision"] == "ALLOW"
+    assert "hi there" not in json.dumps(short)

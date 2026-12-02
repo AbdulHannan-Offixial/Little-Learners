@@ -116,5 +116,8 @@ def test_settings_knn_defaults():
 
     s = Settings(_env_file=None)
     assert s.safety_knn_enabled is True
-    assert s.safety_knn_k == 5
+    assert s.safety_knn_k == 3
+    assert s.safety_knn_floor == 0.5
+    assert s.safety_knn_min_words == 4
     assert s.safety_examples_path == REPO_ROOT / "data" / "eval" / "safety" / "safety_prompts.jsonl"
+    assert s.safety_questions_dir == REPO_ROOT / "data" / "eval" / "questions"
