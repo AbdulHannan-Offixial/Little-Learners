@@ -73,7 +73,7 @@ def run_pipeline(req: LessonRequest, deps: PipelineDeps, request_id: str = "-") 
     # 3. reference text (a retrieval problem must never break a lesson)
     try:
         chunks = deps.retriever.retrieve(req.topic, req.subject, settings.retrieval_k)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("retrieval failed; continuing without reference text")
         chunks = []
 

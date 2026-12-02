@@ -9,9 +9,8 @@ import json
 from pathlib import Path
 
 import pytest
-from pydantic import ValidationError
-
 from app.schemas.lesson import Lesson
+from pydantic import ValidationError
 
 SAMPLES_DIR = Path(__file__).resolve().parents[2] / "shared" / "samples"
 SAMPLE_FILES = sorted(SAMPLES_DIR.glob("*.json"))

@@ -3,7 +3,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from app.config import Settings
 from app.dependencies import build_deps
 from app.schemas.lesson import Lesson
@@ -45,9 +44,8 @@ def sample_lessons() -> list[Lesson]:
 @pytest.fixture
 def client(settings):
     # The "with" form is required: it runs the app's startup, which builds app.state.deps.
-    from fastapi.testclient import TestClient
-
     from app.main import create_app
+    from fastapi.testclient import TestClient
 
     with TestClient(create_app(settings)) as test_client:
         yield test_client

@@ -169,8 +169,8 @@ def _words_match(a: str, b: str) -> bool:
     if len(a) >= 5 and len(b) >= 5 and a[:5] == b[:5]:
         return True
     # Short words (3–4 letters): allow one trailing "s" (nouns ↔ noun).
-    a_stem = a[:-1] if a.endswith("s") else a
-    b_stem = b[:-1] if b.endswith("s") else b
+    a_stem = a.removesuffix("s")
+    b_stem = b.removesuffix("s")
     if len(a) in (3, 4) or len(b) in (3, 4) or len(a_stem) in (3, 4) or len(b_stem) in (3, 4):
         return a == b_stem or b == a_stem or a_stem == b_stem
     return False

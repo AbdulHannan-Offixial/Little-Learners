@@ -1,5 +1,4 @@
 import pytest
-
 from app.interfaces import SafetyResult
 from app.safety.messages import REFUSAL_MESSAGE
 from app.safety.stub import StubSafety

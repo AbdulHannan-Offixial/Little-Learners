@@ -1,12 +1,12 @@
 import json
 
 import pytest
-
 from app.llm.base import LLMError
 from app.llm.mock import MockLLM
 from app.pipeline.stages import extract_json
 from app.schemas.lesson import Lesson
 from app.verification.schema_check import LessonInvalid
+
 from tests.conftest import SAMPLES_DIR, make_settings
 
 

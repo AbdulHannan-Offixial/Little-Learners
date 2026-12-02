@@ -79,10 +79,10 @@ def test_cors_does_not_allow_other_origins(client):
 
 
 def test_retrieval_mode_lesson_and_health():
-    from fastapi.testclient import TestClient
-
     from app.interfaces import Chunk
     from app.main import create_app
+    from fastapi.testclient import TestClient
+
     from tests.conftest import make_settings
 
     settings = make_settings(llm_mode="retrieval")

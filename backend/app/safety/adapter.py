@@ -11,7 +11,7 @@ from app.interfaces import SafetyResult
 from app.safety.messages import REFUSAL_MESSAGE, SAFE_SUGGESTIONS
 from app.safety.safety_engine import classify_input, classify_output
 
-__all__ = ["RuleBasedSafety", "REFUSAL_MESSAGE", "SAFE_SUGGESTIONS"]
+__all__ = ["REFUSAL_MESSAGE", "SAFE_SUGGESTIONS", "RuleBasedSafety"]
 
 
 class RuleBasedSafety:

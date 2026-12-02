@@ -1,7 +1,6 @@
 import json
 
 import pytest
-
 from app.dependencies import build_deps
 from app.interfaces import Chunk, SafetyResult
 from app.pipeline.retry import GenerationFailed
@@ -10,6 +9,7 @@ from app.pipeline.stages import EmptyRequest
 from app.schemas.api import LessonRequest, Refusal
 from app.schemas.lesson import Lesson
 from app.verification.claim_check import ClaimReport
+
 from tests.conftest import SAMPLES_DIR, make_settings
 
 RETRIEVAL_REFUSAL_MESSAGE = "I don't have a lesson about that yet, but I can teach you about these!"

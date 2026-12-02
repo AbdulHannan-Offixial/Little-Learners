@@ -58,8 +58,8 @@ class FaissRetriever:
 
     def _load(self) -> None:
         """Load model + index into self. Raises on any failure (caller records timing)."""
-        import faiss  # noqa: PLC0415 (imported here on purpose)
-        from sentence_transformers import SentenceTransformer  # noqa: PLC0415
+        import faiss
+        from sentence_transformers import SentenceTransformer
 
         index_path = self.index_dir / "lessons.faiss"
         meta_path = self.index_dir / "metadata.json"

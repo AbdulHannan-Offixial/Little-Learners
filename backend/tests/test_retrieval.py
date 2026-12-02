@@ -1,7 +1,6 @@
 import os
 
 import pytest
-
 from app.config import REPO_ROOT, SUBJECT_TO_DATA
 from app.interfaces import Chunk
 from app.retrieval.adapter import FaissRetriever

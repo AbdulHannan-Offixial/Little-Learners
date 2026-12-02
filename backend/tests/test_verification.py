@@ -2,12 +2,12 @@ import copy
 import json
 
 import pytest
-
 from app.interfaces import Chunk
 from app.pipeline.stages import lesson_texts
 from app.verification.claim_check import ClaimReport, StubClaimChecker
 from app.verification.reading_level import count_syllables, reading_level
 from app.verification.schema_check import LessonInvalid, validate_lesson_dict
+
 from tests.conftest import SAMPLES_DIR
 
 

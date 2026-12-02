@@ -9,7 +9,7 @@ If you change a block here, change frontend/src/types.ts too (and tell Abdullah)
 """
 from __future__ import annotations
 
-from typing import Annotated, Literal, Union
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -62,7 +62,7 @@ class Quiz(Strict):
     explanation: Text
 
     @model_validator(mode="after")
-    def check_answer(self) -> "Quiz":
+    def check_answer(self) -> Quiz:
         if self.answer >= len(self.options):
             raise ValueError(f"answer index {self.answer} is outside the {len(self.options)} options")
         lowered = [o.lower() for o in self.options]
@@ -80,7 +80,7 @@ class NumberLine(Strict):
     target: int
 
     @model_validator(mode="after")
-    def check_range(self) -> "NumberLine":
+    def check_range(self) -> NumberLine:
         if self.min >= self.max:
             raise ValueError("min must be smaller than max")
         if self.max - self.min > 20:
@@ -128,7 +128,7 @@ class Match(Strict):
     pairs: Annotated[list[Pair], Field(min_length=2, max_length=6)]
 
     @model_validator(mode="after")
-    def check_unique(self) -> "Match":
+    def check_unique(self) -> Match:
         lefts = [p.left.lower() for p in self.pairs]
         rights = [p.right.lower() for p in self.pairs]
         if len(set(lefts)) != len(lefts) or len(set(rights)) != len(rights):
@@ -138,7 +138,7 @@ class Match(Strict):
 
 # One block is exactly one of these; Pydantic reads the "type" field to choose.
 Block = Annotated[
-    Union[Story, Explainer, Counting, Quiz, NumberLine, Flashcard, Diagram, Match],
+    Story | Explainer | Counting | Quiz | NumberLine | Flashcard | Diagram | Match,
     Field(discriminator="type"),
 ]
 

@@ -1,7 +1,6 @@
 import json
 
 import pytest
-
 from app.interfaces import Chunk
 from app.pipeline.stages import (
     EmptyRequest,
@@ -14,6 +13,7 @@ from app.pipeline.stages import (
 )
 from app.schemas.api import LessonRequest
 from app.verification.schema_check import LessonInvalid
+
 from tests.conftest import SAMPLES_DIR
 
 PROMPTS_DIR = SAMPLES_DIR.parents[1] / "backend" / "prompts"
