@@ -98,6 +98,19 @@ class FaissRetriever:
                 self._ready = False
                 self._failed_at = time.monotonic()
 
+    def embed_documents(self, texts: list[str]):
+        """Embed texts as documents (no query prompt). Raises RuntimeError if the model is not loaded."""
+        self._ensure_loaded()
+        if not self._ready or self._model is None:
+            raise RuntimeError("retrieval model is not loaded")
+        with self._search_lock:
+            # Same encoding as the FAISS index documents: no prompt_name, L2-normalised.
+            return self._model.encode(
+                texts,
+                normalize_embeddings=True,
+                convert_to_numpy=True,
+            )
+
     def retrieve(self, topic: str, subject: str | None = None, k: int = 4) -> list[Chunk]:
         self._ensure_loaded()
         if not self._ready or not topic.strip():

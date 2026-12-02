@@ -149,6 +149,52 @@ def test_faiss_default_min_score_drops_nothing(tmp_path, monkeypatch):
     assert [c.score for c in chunks] == [0.40, 0.10]
 
 
+def test_embed_documents_uses_search_lock_and_returns_normalised_2d(tmp_path, monkeypatch):
+    import numpy as np
+
+    retriever = FaissRetriever(tmp_path, "fake-model", SUBJECT_TO_DATA)
+    held = {"during_encode": False}
+
+    class _Model:
+        def encode(self, texts, **kwargs):
+            assert kwargs.get("normalize_embeddings") is True
+            assert "prompt_name" not in kwargs
+            # Search lock must already be held by embed_documents.
+            held["during_encode"] = not retriever._search_lock.acquire(blocking=False)
+            if not held["during_encode"]:
+                retriever._search_lock.release()
+            raw = np.asarray([[3.0, 4.0]] * len(texts), dtype=np.float64)
+            # Caller asked for normalised output; fake model returns raw — adapter may
+            # rely on normalize_embeddings=True, so we return already-normalised rows.
+            norms = np.linalg.norm(raw, axis=1, keepdims=True)
+            return raw / norms
+
+    def fake_load():
+        retriever._model = _Model()
+        retriever._index = object()
+        retriever._records = []
+
+    monkeypatch.setattr(retriever, "_load", fake_load)
+    out = retriever.embed_documents(["hello", "world"])
+    assert held["during_encode"] is True
+    assert getattr(out, "ndim", None) == 2
+    assert out.shape[0] == 2
+    norms = np.linalg.norm(np.asarray(out, dtype=np.float64), axis=1)
+    assert np.allclose(norms, 1.0)
+
+
+def test_embed_documents_raises_when_load_failed(tmp_path, monkeypatch):
+    retriever = FaissRetriever(tmp_path, "fake-model", SUBJECT_TO_DATA)
+
+    def boom():
+        raise FileNotFoundError("no index")
+
+    monkeypatch.setattr(retriever, "_load", boom)
+    with pytest.raises(RuntimeError):
+        retriever.embed_documents(["hello"])
+    assert retriever.ready is False
+
+
 # This test loads the real 0.6B model (a large download the first time), so it only runs when you
 # ask for it:   set RUN_REAL_RETRIEVAL=1   (Windows: $env:RUN_REAL_RETRIEVAL="1")
 @pytest.mark.skipif(os.environ.get("RUN_REAL_RETRIEVAL") != "1", reason="set RUN_REAL_RETRIEVAL=1 to run")

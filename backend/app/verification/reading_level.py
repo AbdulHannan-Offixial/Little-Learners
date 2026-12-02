@@ -47,5 +47,5 @@ def reading_level(texts: list[str], max_grade: float) -> ReadingReport:
             syllables += sum(count_syllables(w) for w in found)
     if words == 0 or sentences == 0:
         return ReadingReport(grade=0.0, words=0, sentences=0, ok=True)
-    grade = 0.39 * (words / sentences) + 11.8 * (syllables / words) - 15.59
-    return ReadingReport(grade=round(grade, 2), words=words, sentences=sentences, ok=grade <= max_grade)
+    grade = round(0.39 * (words / sentences) + 11.8 * (syllables / words) - 15.59, 2)
+    return ReadingReport(grade=grade, words=words, sentences=sentences, ok=grade <= max_grade)

@@ -29,6 +29,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             warm_up = getattr(deps.retriever, "warm_up", None)
             if warm_up:
                 warm_up()  # load the embedding model now so the first child does not wait
+        # Warm k-NN examples after the retriever so embed_documents can use the model.
+        try:
+            knn = getattr(deps.safety, "_secondary", None)
+            knn_warm = getattr(knn, "warm_up", None) if knn is not None else None
+            if callable(knn_warm):
+                knn_warm()
+        except Exception as error:  # noqa: BLE001 — never block server start
+            logger.warning("knn safety warm_up failed: %s", error)
         logger.info(
             "ready: llm=%s safety=%s retriever=%s",
             settings.llm_mode, settings.safety_mode, settings.retriever_mode,

@@ -56,6 +56,9 @@ class Settings(BaseSettings):
     embedding_model: str = "Qwen/Qwen3-Embedding-0.6B"
     retrieval_k: int = 4
     retrieval_min_score: float = 0.45  # drop FAISS hits weaker than this (cosine / IP score)
+    safety_knn_enabled: bool = True
+    safety_knn_k: int = 5
+    safety_examples_path: Path = REPO_ROOT / "data" / "eval" / "safety" / "safety_prompts.jsonl"
 
     # cache
     cache_enabled: bool = True

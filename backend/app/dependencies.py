@@ -2,6 +2,7 @@
 Builds the objects the pipeline needs (safety, retriever, LLM, cache) from the settings.
 Passing them in (instead of creating them inside the pipeline) is what lets tests swap in fakes.
 """
+import logging
 from dataclasses import dataclass
 
 from app.cache.lesson_cache import LessonCache
@@ -10,6 +11,8 @@ from app.interfaces import Retriever, SafetyChecker
 from app.llm.base import LLMClient
 from app.llm.factory import make_llm
 from app.verification.claim_check import ClaimChecker, StubClaimChecker
+
+logger = logging.getLogger("lessons.deps")
 
 
 class _RetrievalModeLLM:
@@ -57,6 +60,29 @@ def build_deps(settings: Settings) -> PipelineDeps:
         retriever = StubRetriever()
     else:
         raise ValueError(f"Unknown RETRIEVER_MODE '{settings.retriever_mode}'. Use 'real' or 'stub'.")
+
+    # Optional second input-safety layer: k-NN over labelled prompts (needs real FAISS embedder).
+    if (
+        settings.safety_mode == "real"
+        and settings.retriever_mode == "real"
+        and settings.safety_knn_enabled
+    ):
+        examples_path = settings.safety_examples_path
+        if examples_path.is_file():
+            from app.safety.composite import CompositeSafety
+            from app.safety.knn import KnnSafety
+
+            knn = KnnSafety.from_jsonl(
+                examples_path,
+                encode=retriever.embed_documents,
+                k=settings.safety_knn_k,
+            )
+            safety = CompositeSafety(safety, knn)
+        else:
+            logger.warning(
+                "safety_knn_enabled but examples file missing at %s; using RuleBasedSafety alone",
+                examples_path,
+            )
 
     if settings.llm_mode == "retrieval":
         llm: LLMClient = _RetrievalModeLLM()
