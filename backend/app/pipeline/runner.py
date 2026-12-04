@@ -6,6 +6,7 @@ The whole lesson pipeline in ONE function. The HTTP layer only turns its result 
 
 When llm_mode=retrieval, the LLM step is replaced by build_extractive_lesson (no model call).
 """
+import hashlib
 import logging
 import time
 
@@ -54,7 +55,20 @@ def run_pipeline(req: LessonRequest, deps: PipelineDeps, request_id: str = "-") 
     def summary(**fields) -> None:
         ms = int((time.perf_counter() - started) * 1000)
         extra = " ".join(f"{k}={v}" for k, v in fields.items())
-        logger.info('req=%s subject=%s topic="%s" %s ms=%d', request_id, req.subject, req.topic[:60], extra, ms)
+        if settings.log_topics:
+            topic_part = f'topic="{req.topic[:80]}"'
+        else:
+            words = len(req.topic.split())
+            topic_id = hashlib.sha256(req.topic.lower().encode("utf-8")).hexdigest()[:8]
+            topic_part = f"topic_words={words} topic_id={topic_id}"
+        logger.info(
+            "req=%s subject=%s %s %s ms=%d",
+            request_id,
+            req.subject,
+            topic_part,
+            extra,
+            ms,
+        )
 
     # 1. cache
     key = make_cache_key(req, settings.llm_mode)

@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     # logging
     log_level: str = "INFO"
     log_file: str = ""  # empty = console only
+    log_topics: bool = False  # if True, may log truncated topic text (dev only)
 
     # web
     frontend_origins: str = "http://localhost:5173,http://127.0.0.1:5173"

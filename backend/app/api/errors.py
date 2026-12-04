@@ -19,10 +19,12 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(LLMError)
     @app.exception_handler(LessonInvalid)
     async def lesson_failed(request: Request, error: Exception) -> JSONResponse:
-        logger.error("lesson could not be made: %s: %s", type(error).__name__, error)
+        # Never log request body / topic — only the exception type and a short reason.
+        logger.error("lesson could not be made: %s", type(error).__name__)
         return JSONResponse({"error": "The lesson could not be made. Please try again."}, status_code=502)
 
     @app.exception_handler(Exception)
     async def unexpected(request: Request, error: Exception) -> JSONResponse:
-        logger.exception("unexpected error")
+        # Do not interpolate the exception or request into the message (may hold topic text).
+        logger.exception("unexpected error: %s", type(error).__name__)
         return JSONResponse({"error": "Something went wrong."}, status_code=500)
