@@ -79,6 +79,8 @@ def build_deps(settings: Settings) -> PipelineDeps:
                 k=settings.safety_knn_k,
                 floor=settings.safety_knn_floor,
                 min_words=settings.safety_knn_min_words,
+                cache_path=settings.safety_cache_dir / "safety_examples.npz",
+                cache_tag=settings.embedding_model,
             )
             safety = CompositeSafety(safety, knn)
         else:

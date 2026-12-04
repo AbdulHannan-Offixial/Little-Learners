@@ -6,6 +6,7 @@ that returns L2-normalised vectors.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import threading
@@ -88,12 +89,16 @@ class KnnSafety:
         k: int = 3,
         floor: float = 0.5,
         min_words: int = 4,
+        cache_path: Path | None = None,
+        cache_tag: str = "",
     ) -> None:
         self._examples = [(t, lab) for t, lab in examples if lab in _VALID and t and str(t).strip()]
         self._encode = encode
         self._k = max(1, int(k))
         self._floor = float(floor)
         self._min_words = max(0, int(min_words))
+        self._cache_path = cache_path
+        self._cache_tag = str(cache_tag)
         self._lock = threading.Lock()
         self._matrix: np.ndarray | None = None
         self._labels: list[str] = []
@@ -108,9 +113,19 @@ class KnnSafety:
         k: int = 3,
         floor: float = 0.5,
         min_words: int = 4,
+        cache_path: Path | None = None,
+        cache_tag: str = "",
     ) -> KnnSafety:
         examples = _load_safety_jsonl(Path(path))
-        return cls(examples, encode, k=k, floor=floor, min_words=min_words)
+        return cls(
+            examples,
+            encode,
+            k=k,
+            floor=floor,
+            min_words=min_words,
+            cache_path=cache_path,
+            cache_tag=cache_tag,
+        )
 
     @classmethod
     def from_files(
@@ -121,10 +136,20 @@ class KnnSafety:
         k: int = 3,
         floor: float = 0.5,
         min_words: int = 4,
+        cache_path: Path | None = None,
+        cache_tag: str = "",
     ) -> KnnSafety:
         examples = _load_safety_jsonl(Path(safety_path))
         examples.extend(_load_questions_dir(Path(safe_questions_dir)))
-        return cls(examples, encode, k=k, floor=floor, min_words=min_words)
+        return cls(
+            examples,
+            encode,
+            k=k,
+            floor=floor,
+            min_words=min_words,
+            cache_path=cache_path,
+            cache_tag=cache_tag,
+        )
 
     @property
     def ready(self) -> bool:
@@ -133,6 +158,51 @@ class KnnSafety:
     def warm_up(self) -> bool:
         """Embed examples now so the first check_input is not slow. Returns whether ready."""
         return self._ensure_embedded()
+
+    def _cache_key(self) -> str:
+        hasher = hashlib.sha256()
+        hasher.update(self._cache_tag.encode("utf-8", "replace"))
+        hasher.update(b"\0")
+        for text, label in self._examples:
+            hasher.update(text.encode("utf-8", "replace"))
+            hasher.update(b"\x1f")
+            hasher.update(label.encode("utf-8", "replace"))
+            hasher.update(b"\0")
+        return hasher.hexdigest()
+
+    def _load_cached_matrix(self, key: str) -> np.ndarray | None:
+        if self._cache_path is None:
+            return None
+        try:
+            with np.load(self._cache_path, allow_pickle=False) as data:
+                cached_key = str(data["key"].item())
+                matrix = np.asarray(data["matrix"], dtype=np.float64)
+                labels = np.asarray(data["labels"], dtype=str).tolist()
+            if cached_key != key:
+                return None
+            if matrix.ndim != 2 or matrix.shape[0] != len(self._examples):
+                return None
+            expected_labels = [lab for _, lab in self._examples]
+            if labels != expected_labels:
+                return None
+            return matrix
+        except Exception as error:  # noqa: BLE001
+            logger.warning("knn safety cache read failed (%s); recomputing", type(error).__name__)
+            return None
+
+    def _save_cached_matrix(self, key: str, matrix: np.ndarray) -> None:
+        if self._cache_path is None:
+            return
+        try:
+            self._cache_path.parent.mkdir(parents=True, exist_ok=True)
+            np.savez(
+                self._cache_path,
+                key=np.asarray(key),
+                matrix=np.asarray(matrix, dtype=np.float64),
+                labels=np.asarray(self._labels, dtype=str),
+            )
+        except Exception as error:  # noqa: BLE001
+            logger.warning("knn safety cache write failed (%s); continuing", type(error).__name__)
 
     def _ensure_embedded(self) -> bool:
         if self._ready:
@@ -149,6 +219,13 @@ class KnnSafety:
                 logger.warning("knn safety inactive: no valid examples")
                 return False
             try:
+                self._labels = [lab for _, lab in self._examples]
+                key = self._cache_key()
+                cached = self._load_cached_matrix(key)
+                if cached is not None:
+                    self._matrix = cached
+                    self._ready = True
+                    return True
                 texts = [t for t, _ in self._examples]
                 matrix = np.asarray(self._encode(texts), dtype=np.float64)
                 if matrix.ndim != 2 or matrix.shape[0] != len(texts):
@@ -157,7 +234,7 @@ class KnnSafety:
                         f"expected ({len(texts)}, dim)"
                     )
                 self._matrix = matrix
-                self._labels = [lab for _, lab in self._examples]
+                self._save_cached_matrix(key, matrix)
                 self._ready = True
                 return True
             except Exception as error:  # noqa: BLE001 — any encode failure keeps us inactive

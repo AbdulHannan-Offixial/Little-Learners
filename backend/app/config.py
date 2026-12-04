@@ -62,6 +62,7 @@ class Settings(BaseSettings):
     safety_knn_min_words: int = 4
     safety_examples_path: Path = REPO_ROOT / "data" / "eval" / "safety" / "safety_prompts.jsonl"
     safety_questions_dir: Path = REPO_ROOT / "data" / "eval" / "questions"
+    safety_cache_dir: Path = REPO_ROOT / "backend" / ".cache"
 
     # cache
     cache_enabled: bool = True

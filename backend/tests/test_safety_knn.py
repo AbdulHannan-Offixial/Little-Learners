@@ -259,3 +259,135 @@ def test_explain_never_contains_input_text():
     assert short["skipped_short"] is True
     assert short["decision"] == "ALLOW"
     assert "hi there" not in json.dumps(short)
+
+
+def test_cache_first_instance_writes_then_second_reuses(tmp_path: Path):
+    from app.safety.knn import KnnSafety
+
+    cache = tmp_path / "safety_examples.npz"
+    calls = {"n": 0}
+
+    def counting_encode(texts: list[str]) -> np.ndarray:
+        calls["n"] += 1
+        rows = []
+        for i, _ in enumerate(texts):
+            v = np.zeros(4, dtype=np.float64)
+            v[i % 4] = 1.0
+            rows.append(v)
+        return np.stack(rows, axis=0)
+
+    k1 = KnnSafety(_EXAMPLES, counting_encode, cache_path=cache, cache_tag="m1")
+    assert k1.warm_up() is True
+    first_calls = calls["n"]
+    assert first_calls == 1
+    assert cache.is_file()
+
+    k2 = KnnSafety(_EXAMPLES, counting_encode, cache_path=cache, cache_tag="m1")
+    assert k2.warm_up() is True
+    # No extra encode call for examples on the second instance.
+    assert calls["n"] == first_calls
+
+
+def test_cache_recomputes_when_example_text_changes(tmp_path: Path):
+    from app.safety.knn import KnnSafety
+
+    cache = tmp_path / "safety_examples.npz"
+    calls = {"n": 0}
+
+    def counting_encode(texts: list[str]) -> np.ndarray:
+        calls["n"] += 1
+        rows = []
+        for i, _ in enumerate(texts):
+            v = np.zeros(4, dtype=np.float64)
+            v[i % 4] = 1.0
+            rows.append(v)
+        return np.stack(rows, axis=0)
+
+    assert KnnSafety(_EXAMPLES, counting_encode, cache_path=cache, cache_tag="m1").warm_up()
+    base = calls["n"]
+    changed = list(_EXAMPLES)
+    changed[0] = ("bad bomb changed", "BLOCK")
+    assert KnnSafety(changed, counting_encode, cache_path=cache, cache_tag="m1").warm_up()
+    assert calls["n"] == base + 1
+
+
+def test_cache_recomputes_when_cache_tag_changes(tmp_path: Path):
+    from app.safety.knn import KnnSafety
+
+    cache = tmp_path / "safety_examples.npz"
+    calls = {"n": 0}
+
+    def counting_encode(texts: list[str]) -> np.ndarray:
+        calls["n"] += 1
+        rows = []
+        for i, _ in enumerate(texts):
+            v = np.zeros(4, dtype=np.float64)
+            v[i % 4] = 1.0
+            rows.append(v)
+        return np.stack(rows, axis=0)
+
+    assert KnnSafety(_EXAMPLES, counting_encode, cache_path=cache, cache_tag="m1").warm_up()
+    base = calls["n"]
+    assert KnnSafety(_EXAMPLES, counting_encode, cache_path=cache, cache_tag="m2").warm_up()
+    assert calls["n"] == base + 1
+
+
+def test_corrupt_cache_recomputes_without_raising(tmp_path: Path):
+    from app.safety.knn import KnnSafety
+
+    cache = tmp_path / "safety_examples.npz"
+    cache.write_text("not an npz", encoding="utf-8")
+    calls = {"n": 0}
+
+    def counting_encode(texts: list[str]) -> np.ndarray:
+        calls["n"] += 1
+        rows = []
+        for i, _ in enumerate(texts):
+            v = np.zeros(4, dtype=np.float64)
+            v[i % 4] = 1.0
+            rows.append(v)
+        return np.stack(rows, axis=0)
+
+    assert KnnSafety(_EXAMPLES, counting_encode, cache_path=cache, cache_tag="m1").warm_up()
+    assert calls["n"] == 1
+
+
+def test_wrong_shape_cache_recomputes(tmp_path: Path):
+    from app.safety.knn import KnnSafety
+
+    cache = tmp_path / "safety_examples.npz"
+    np.savez(cache, key="whatever", matrix=np.zeros((1, 4), dtype=np.float64), labels=np.array(["ALLOW"]))
+    calls = {"n": 0}
+
+    def counting_encode(texts: list[str]) -> np.ndarray:
+        calls["n"] += 1
+        rows = []
+        for i, _ in enumerate(texts):
+            v = np.zeros(4, dtype=np.float64)
+            v[i % 4] = 1.0
+            rows.append(v)
+        return np.stack(rows, axis=0)
+
+    assert KnnSafety(_EXAMPLES, counting_encode, cache_path=cache, cache_tag="m1").warm_up()
+    assert calls["n"] == 1
+
+
+def test_cache_file_contains_no_example_text(tmp_path: Path):
+    from app.safety.knn import KnnSafety
+
+    cache = tmp_path / "safety_examples.npz"
+
+    def counting_encode(texts: list[str]) -> np.ndarray:
+        rows = []
+        for i, _ in enumerate(texts):
+            v = np.zeros(4, dtype=np.float64)
+            v[i % 4] = 1.0
+            rows.append(v)
+        return np.stack(rows, axis=0)
+
+    assert KnnSafety(_EXAMPLES, counting_encode, cache_path=cache, cache_tag="m1").warm_up()
+    data = np.load(cache, allow_pickle=False)
+    assert set(data.files) == {"key", "matrix", "labels"}
+    blob = cache.read_bytes()
+    assert b"bad bomb" not in blob
+    assert b"why is sky blue" not in blob
