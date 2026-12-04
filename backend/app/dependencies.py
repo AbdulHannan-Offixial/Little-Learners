@@ -10,7 +10,7 @@ from app.config import SUBJECT_TO_DATA, Settings
 from app.interfaces import Retriever, SafetyChecker
 from app.llm.base import LLMClient
 from app.llm.factory import make_llm
-from app.verification.claim_check import ClaimChecker, StubClaimChecker
+from app.verification.claim_check import ClaimChecker, LexicalClaimChecker, StubClaimChecker
 
 logger = logging.getLogger("lessons.deps")
 
@@ -101,11 +101,20 @@ def build_deps(settings: Settings) -> PipelineDeps:
             f"Unknown LLM_MODE '{settings.llm_mode}'. Use 'mock', 'vllm' or 'retrieval'."
         )
 
+    if settings.claim_checker_mode == "stub":
+        claim_checker: ClaimChecker = StubClaimChecker()
+    elif settings.claim_checker_mode == "lexical":
+        claim_checker = LexicalClaimChecker(min_support=settings.claim_min_support)
+    else:
+        raise ValueError(
+            f"Unknown CLAIM_CHECKER_MODE '{settings.claim_checker_mode}'. Use 'stub' or 'lexical'."
+        )
+
     return PipelineDeps(
         settings=settings,
         safety=safety,
         retriever=retriever,
         llm=llm,
-        claim_checker=StubClaimChecker(),
+        claim_checker=claim_checker,
         cache=LessonCache(settings.cache_max_items) if settings.cache_enabled else None,
     )

@@ -65,6 +65,10 @@ class Settings(BaseSettings):
     safety_questions_dir: Path = REPO_ROOT / "data" / "eval" / "questions"
     safety_cache_dir: Path = REPO_ROOT / "backend" / ".cache"
 
+    # claim check: "stub" (always unverified) or "lexical" (word-overlap vs chunks)
+    claim_checker_mode: str = "stub"
+    claim_min_support: float = 0.5
+
     # cache
     cache_enabled: bool = True
     cache_max_items: int = 200

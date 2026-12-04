@@ -236,6 +236,26 @@ def test_unknown_llm_mode_is_rejected():
         build_deps(make_settings(llm_mode="banana"))
 
 
+def test_unknown_claim_checker_mode_is_rejected():
+    with pytest.raises(ValueError, match="CLAIM_CHECKER_MODE"):
+        build_deps(make_settings(claim_checker_mode="banana"))
+
+
+def test_retrieval_mode_lexical_claim_check_passes_for_extractive_lesson():
+    deps = build_deps(make_settings(llm_mode="retrieval", claim_checker_mode="lexical"))
+    deps.retriever = _FixedRetriever(_good_chunks())
+    result = ask(deps, topic="rivers", subject="Geography")
+    assert isinstance(result, Lesson)
+    assert result.blocks
+
+
+def test_lexical_with_mock_llm_and_stub_retriever_fails_claim_check():
+    # Stub passages paraphrase the topic; mock sample lessons do not copy them, so lexical fails.
+    deps = build_deps(make_settings(claim_checker_mode="lexical"))
+    with pytest.raises(GenerationFailed, match="Claim check failed"):
+        ask(deps)
+
+
 def test_retrieval_mode_output_safety_still_runs():
     deps = build_deps(make_settings(llm_mode="retrieval"))
     deps.retriever = _FixedRetriever(_good_chunks())
