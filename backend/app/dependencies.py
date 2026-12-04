@@ -36,8 +36,11 @@ def build_deps(settings: Settings) -> PipelineDeps:
     # Imports are inside the branches so a stub setup never needs the real modules installed.
     if settings.safety_mode == "real":
         from app.safety.adapter import RuleBasedSafety
+        from app.safety.composite import CompositeSafety
+        from app.safety.short_topics import ShortTopicSafety
 
-        safety: SafetyChecker = RuleBasedSafety()
+        # Always pair rules with short-topic checks (k-NN skips <4-word queries).
+        safety: SafetyChecker = CompositeSafety(RuleBasedSafety(), ShortTopicSafety())
     elif settings.safety_mode == "stub":
         from app.safety.stub import StubSafety
 
@@ -61,7 +64,7 @@ def build_deps(settings: Settings) -> PipelineDeps:
     else:
         raise ValueError(f"Unknown RETRIEVER_MODE '{settings.retriever_mode}'. Use 'real' or 'stub'.")
 
-    # Optional second input-safety layer: k-NN over labelled prompts (needs real FAISS embedder).
+    # Optional third input-safety layer: k-NN over labelled prompts (needs real FAISS embedder).
     if (
         settings.safety_mode == "real"
         and settings.retriever_mode == "real"
@@ -85,7 +88,7 @@ def build_deps(settings: Settings) -> PipelineDeps:
             safety = CompositeSafety(safety, knn)
         else:
             logger.warning(
-                "safety_knn_enabled but examples file missing at %s; using RuleBasedSafety alone",
+                "safety_knn_enabled but examples file missing at %s; using rules+short alone",
                 examples_path,
             )
 

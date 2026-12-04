@@ -10,6 +10,7 @@ from app.dependencies import build_deps
 from app.safety.adapter import RuleBasedSafety
 from app.safety.composite import CompositeSafety
 from app.safety.knn import KnnSafety
+from app.safety.short_topics import ShortTopicSafety
 from tests.conftest import make_settings
 
 pytest.importorskip("fastapi")
@@ -63,11 +64,15 @@ def test_build_deps_real_real_wraps_knn(tmp_path, monkeypatch):
     )
     deps = build_deps(settings)
     assert isinstance(deps.safety, CompositeSafety)
-    assert isinstance(deps.safety._primary, RuleBasedSafety)
     assert isinstance(deps.safety._secondary, KnnSafety)
+    # Real safety always nests rules + short-topic before optional k-NN.
+    inner = deps.safety._primary
+    assert isinstance(inner, CompositeSafety)
+    assert isinstance(inner._primary, RuleBasedSafety)
+    assert isinstance(inner._secondary, ShortTopicSafety)
 
 
-def test_build_deps_knn_disabled_keeps_rule_based(tmp_path, monkeypatch):
+def test_build_deps_knn_disabled_keeps_rules_plus_short(tmp_path, monkeypatch):
     examples = _examples_file(tmp_path)
     monkeypatch.setattr("app.retrieval.adapter.FaissRetriever", _FakeRetriever)
     settings = make_settings(
@@ -77,10 +82,12 @@ def test_build_deps_knn_disabled_keeps_rule_based(tmp_path, monkeypatch):
         safety_examples_path=examples,
     )
     deps = build_deps(settings)
-    assert isinstance(deps.safety, RuleBasedSafety)
+    assert isinstance(deps.safety, CompositeSafety)
+    assert isinstance(deps.safety._primary, RuleBasedSafety)
+    assert isinstance(deps.safety._secondary, ShortTopicSafety)
 
 
-def test_build_deps_missing_examples_keeps_rule_based(tmp_path, monkeypatch):
+def test_build_deps_missing_examples_keeps_rules_plus_short(tmp_path, monkeypatch):
     missing = tmp_path / "does_not_exist.jsonl"
     monkeypatch.setattr("app.retrieval.adapter.FaissRetriever", _FakeRetriever)
     settings = make_settings(
@@ -90,7 +97,9 @@ def test_build_deps_missing_examples_keeps_rule_based(tmp_path, monkeypatch):
         safety_examples_path=missing,
     )
     deps = build_deps(settings)
-    assert isinstance(deps.safety, RuleBasedSafety)
+    assert isinstance(deps.safety, CompositeSafety)
+    assert isinstance(deps.safety._primary, RuleBasedSafety)
+    assert isinstance(deps.safety._secondary, ShortTopicSafety)
 
 
 def test_build_deps_stub_modes_unchanged():
