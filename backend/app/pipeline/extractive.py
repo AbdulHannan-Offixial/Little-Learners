@@ -88,6 +88,40 @@ _REFERENCE_OPENERS: frozenset[str] = frozenset(
     }
 )
 
+# Cross-references to layout / earlier text that make no sense out of the article.
+DANGLING_PHRASES: frozenset[str] = frozenset(
+    {
+        "above",
+        "below",
+        "following",
+        "previous",
+        "previously",
+        "earlier",
+        "later in",
+        "from this",
+        "as a result of this",
+        "see also",
+        "as mentioned",
+        "in this article",
+        "this article",
+        "this page",
+        "the section",
+        "the list",
+        "the table",
+        "the figure",
+        "the picture",
+        "the diagram",
+        "shown here",
+        "shown below",
+        "see the",
+    }
+)
+
+_DANGLING_RE = re.compile(
+    "|".join(rf"\b{re.escape(p)}\b" for p in sorted(DANGLING_PHRASES, key=len, reverse=True)),
+    re.IGNORECASE,
+)
+
 _SUBJECT_EMOJI = {
     "English": "📚",
     "Math": "🔢",
@@ -152,6 +186,9 @@ def build_extractive_lesson(topic: str, subject: str | None, chunks: list[Chunk]
     for chunk in ordered:
         prev_kept: str | None = None
         for sentence in _chunk_sentences(chunk.text):
+            if _has_dangling_phrase(sentence):
+                prev_kept = None
+                continue
             is_ref = _is_reference_opener(sentence)
             usable = _is_usable(sentence)
             if is_ref:
@@ -235,6 +272,10 @@ def _chunk_is_relevant(text: str, topic_words: list[str]) -> bool:
 def _is_reference_opener(sentence: str) -> bool:
     first = sentence.split()[0].rstrip(".,!?;:\"'").lower()
     return first in _REFERENCE_OPENERS
+
+
+def _has_dangling_phrase(sentence: str) -> bool:
+    return _DANGLING_RE.search(sentence) is not None
 
 
 def _chunk_sentences(text: str) -> list[str]:

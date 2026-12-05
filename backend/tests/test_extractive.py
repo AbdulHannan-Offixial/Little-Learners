@@ -56,7 +56,7 @@ def test_drops_long_sentences():
     long_one = " ".join(["word"] * 23) + "."
     chunks = [
         _chunk(
-            f"Cats are soft animals. {long_one} Dogs can be friendly pets. Birds can fly high above."
+            f"Cats are soft animals. {long_one} Dogs can be friendly pets. Birds can fly in the sky."
         )
     ]
     lesson = build_extractive_lesson("pets", "Science", chunks)
@@ -71,7 +71,7 @@ def test_drops_sentence_of_twenty_words():
     twenty = "Word " + " ".join(["word"] * 19) + "."
     chunks = [
         _chunk(
-            f"Cats are soft animals. {twenty} Dogs can be friendly pets. Birds can fly high above."
+            f"Cats are soft animals. {twenty} Dogs can be friendly pets. Birds can fly in the sky."
         )
     ]
     lesson = build_extractive_lesson("pets", "Science", chunks)
@@ -83,7 +83,7 @@ def test_drops_sentence_with_five_syllable_word():
     chunks = [
         _chunk(
             "Cats are soft animals. The administrative rules are hard. "
-            "Dogs can be friendly pets. Birds can fly high above."
+            "Dogs can be friendly pets. Birds can fly in the sky."
         )
     ]
     lesson = build_extractive_lesson("pets", "Science", chunks)
@@ -95,7 +95,7 @@ def test_drops_sentence_with_five_syllable_word():
 def test_keeps_short_simple_sentence():
     chunks = [
         _chunk(
-            "Cats are soft animals. Dogs can be friendly pets. Birds can fly high above."
+            "Cats are soft animals. Dogs can be friendly pets. Birds can fly in the sky."
         )
     ]
     lesson = build_extractive_lesson("pets", "Science", chunks)
@@ -108,7 +108,7 @@ def test_drops_sentence_with_two_four_syllable_words():
     chunks = [
         _chunk(
             "Cats are soft animals. Adjectives describe a noun carefully. "
-            "Dogs can be friendly pets. Birds can fly high above."
+            "Dogs can be friendly pets. Birds can fly in the sky."
         )
     ]
     lesson = build_extractive_lesson("pets", "Science", chunks)
@@ -126,7 +126,7 @@ def test_removes_duplicate_sentences_keeps_best_chunk_order():
             source="Wiki: B",
             score=0.5,
         ),
-        _chunk("Rain falls from the clouds above.", source="Wiki: C", score=0.4),
+        _chunk("Rain falls from the clouds often.", source="Wiki: C", score=0.4),
     ]
     lesson = build_extractive_lesson("water", "Geography", chunks)
     assert lesson is not None
@@ -306,7 +306,7 @@ def test_quiz_omitted_when_fewer_than_two_distractors():
     # One long content word in the opener; later sentences have no 5+ letter distractors.
     chunks = [
         _chunk(
-            "Percent means out of one hundred. It is a fun day now. We see the red sun set."
+            "Percent means out of one hundred. It is a fun day now. We watch the red sun set."
         )
     ]
     lesson = build_extractive_lesson("percentage", "Math", chunks)
@@ -400,6 +400,71 @@ def test_reference_opener_at_start_of_chunk_is_dropped():
     assert "They live in many rivers around the world." not in joined
     first_story = next(b for b in lesson["blocks"] if b["type"] == "story")
     assert not first_story["text"].lower().startswith("they ")
+
+
+def test_dangling_from_this_phrase_is_dropped():
+    chunks = [
+        _chunk(
+            "Capital is money used to build things. "
+            "From this we get the modern idea of capital in economics. "
+            "People save capital to start a shop. "
+            "Banks hold capital for many people."
+        )
+    ]
+    lesson = build_extractive_lesson("capital", "Math", chunks)
+    assert lesson is not None
+    joined = _story_joined(lesson)
+    assert "From this we get the modern idea of capital in economics." not in joined
+    assert "Capital is money used to build things." in joined
+
+
+def test_dangling_above_dropped_even_after_kept_predecessor():
+    chunks = [
+        _chunk(
+            "A verb names an action in a sentence. "
+            "This means the definition above only works well for English verbs. "
+            "People use verbs to talk about work. "
+            "Children learn verbs at school early."
+        )
+    ]
+    lesson = build_extractive_lesson("verbs", "English", chunks)
+    assert lesson is not None
+    joined = _story_joined(lesson)
+    assert "A verb names an action in a sentence." in joined
+    assert "This means the definition above only works well for English verbs." not in joined
+
+
+def test_dangling_picture_below_is_dropped():
+    chunks = [
+        _chunk(
+            "Cats are soft pets that people love. "
+            "The picture below shows a cat. "
+            "Cats drink water every day. "
+            "Many cats sleep in warm beds."
+        )
+    ]
+    lesson = build_extractive_lesson("cats", "Science", chunks)
+    assert lesson is not None
+    joined = _story_joined(lesson)
+    assert "The picture below shows a cat." not in joined
+
+
+def test_dangling_word_boundaries_later_in_vs_latter():
+    chunks = [
+        _chunk(
+            "Children learn letters at school first. "
+            "Later in life people learn to read. "
+            "The latter part of the day is dark. "
+            "Books help children learn new words. "
+            "Reading grows better with daily practice."
+        )
+    ]
+    lesson = build_extractive_lesson("reading", "English", chunks)
+    assert lesson is not None
+    joined = _story_joined(lesson)
+    assert "Later in life people learn to read." not in joined
+    assert "The latter part of the day is dark." in joined
+    validate_lesson_dict(lesson)
 
 
 def test_lesson_still_validates_with_quiz_and_stories():
