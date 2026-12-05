@@ -1,0 +1,63 @@
+Bootstrap: docker
+From: python:3.12-slim
+
+# Build from the repo root (so %files paths resolve):
+#   apptainer build infra/apptainer/lessons.sif infra/apptainer/lessons.def
+#
+# Run (bind the FAISS index and a writable Hugging Face cache):
+#   apptainer run \
+#     --bind /path/to/Little-Learners/data/index:/app/data/index:ro \
+#     --bind /path/to/hf-cache:/models/hf \
+#     infra/apptainer/lessons.sif
+#
+# Optional: talk to a separate vLLM server instead of extractive mode:
+#   apptainer run \
+#     --bind ... \
+#     --env LLM_MODE=vllm \
+#     --env LLM_BASE_URL=http://vllm-host:8001/v1 \
+#     --env RETRIEVER_MODE=real \
+#     infra/apptainer/lessons.sif
+
+%setup
+    mkdir -p "${APPTAINER_ROOTFS}/app" "${APPTAINER_ROOTFS}/models/hf"
+
+%files
+    backend /app/backend
+    shared/samples /app/shared/samples
+    data/eval/safety /app/data/eval/safety
+    data/eval/questions /app/data/eval/questions
+
+%post
+    apt-get update && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        && rm -rf /var/lib/apt/lists/*
+
+    pip install --upgrade pip
+    # CPU torch first so sentence-transformers does not pull a CUDA wheel.
+    pip install --index-url https://download.pytorch.org/whl/cpu torch
+    pip install \
+        "fastapi>=0.115" \
+        "uvicorn[standard]>=0.30" \
+        "pydantic>=2.7" \
+        "pydantic-settings>=2.3" \
+        "httpx>=0.27" \
+        numpy \
+        faiss-cpu \
+        "sentence-transformers>=2.7.0"
+
+    mkdir -p /models/hf /app/backend/.cache /app/data/index
+    chmod -R a+rwX /models /app/backend/.cache /app/data/index
+
+%environment
+    export HF_HOME=/models/hf
+    export PYTHONUNBUFFERED=1
+    export LLM_MODE=retrieval
+    export RETRIEVER_MODE=real
+    export SAFETY_MODE=real
+    export CLAIM_CHECKER_MODE=lexical
+    export LOG_TOPICS=false
+    export FRONTEND_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+
+%runscript
+    cd /app/backend
+    exec uvicorn app.main:app --host 0.0.0.0 --port 8000

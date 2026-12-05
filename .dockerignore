@@ -1,0 +1,40 @@
+# Python / Node environments
+.venv/
+venv/
+env/
+node_modules/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Secrets and local caches
+.env
+**/.env
+.cache/
+**/.cache/
+
+# Git and docs (not needed at runtime)
+.git/
+docs/
+
+# Frontend (separate process)
+frontend/
+
+# Large data and models (index is bind-mounted at run time)
+data/raw/
+data/processed/
+data/index/
+models/
+*.npy
+*.faiss
+*.gguf
+*.safetensors
+
+# Build / editor noise
+dist/
+.idea/
+.DS_Store
+Thumbs.db
+*.md
+!infra/README.md

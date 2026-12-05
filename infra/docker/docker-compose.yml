@@ -1,0 +1,31 @@
+# Run from the repo root:
+#   docker compose -f infra/docker/docker-compose.yml up --build
+#
+# Requires host folder data/index (lessons.faiss + metadata.json).
+
+services:
+  backend:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: ../../backend/.env
+        required: false
+    environment:
+      LLM_MODE: retrieval
+      RETRIEVER_MODE: real
+      SAFETY_MODE: real
+      CLAIM_CHECKER_MODE: lexical
+      LOG_TOPICS: "false"
+      FRONTEND_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+    volumes:
+      - ../../data/index:/app/data/index:ro
+      - hf_cache:/models/hf
+      - safety_cache:/app/backend/.cache
+    restart: unless-stopped
+
+volumes:
+  hf_cache:
+  safety_cache:
