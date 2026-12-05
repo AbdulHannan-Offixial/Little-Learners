@@ -23,6 +23,12 @@ models/
 *.gguf
 *.safetensors
 
+# Allow the v2 FAISS index (metadata + lessons.faiss) to be committed
+!data/index_v2/
+!data/index_v2/**
+!data/index_v2/*.faiss
+data/index_v2/embeddings.npy
+
 # OS / editor
 .DS_Store
 Thumbs.db

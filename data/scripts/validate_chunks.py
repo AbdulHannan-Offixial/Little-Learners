@@ -1,10 +1,11 @@
 
 import json
+import sys
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parent.parent
 
-FILE = DATA_DIR / "processed" / "chunks.jsonl"
+FILE = Path(sys.argv[1]) if len(sys.argv) > 1 else DATA_DIR / "processed" / "chunks.jsonl"
 
 required = [
     "id", "subject", "title",
@@ -16,7 +17,7 @@ errors = 0
 ids = set()
 
 if not FILE.exists():
-    print("chunks.jsonl NOT FOUND")
+    print("chunks.jsonl NOT FOUND:", FILE)
     raise SystemExit(1)
 
 with FILE.open(encoding="utf-8") as file:
