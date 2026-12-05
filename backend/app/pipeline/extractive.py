@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections import Counter
 from difflib import SequenceMatcher
 
 from app.config import DATA_TO_FRONTEND_SUBJECT
@@ -213,6 +214,8 @@ def build_extractive_lesson(topic: str, subject: str | None, chunks: list[Chunk]
 
     resolved_subject = _resolve_subject(subject, ordered[0])
     title_source = (topic or "").strip() or resolved_subject
+    if (topic or "").strip():
+        title_source = _correct_topic_typos(title_source, ordered)
     title = title_case(title_source)
     emoji = _SUBJECT_EMOJI.get(resolved_subject, "📖")
     best_source = ordered[0].source or "our sources"
@@ -252,34 +255,93 @@ def _topic_words(topic: str) -> list[str]:
     return [w for w in _LETTERS_WORD.findall(topic.lower()) if w not in _STOPWORDS]
 
 
+def _trailing_s_match(a: str, b: str) -> bool:
+    """True when a and b differ only by a simple trailing s (not exact equality)."""
+    if a == b:
+        return False
+    a_stem = a.removesuffix("s")
+    b_stem = b.removesuffix("s")
+    if not (a == b_stem or b == a_stem or a_stem == b_stem):
+        return False
+    if len(a) in (3, 4) or len(b) in (3, 4) or len(a_stem) in (3, 4) or len(b_stem) in (3, 4):
+        return True
+    return bool((a.endswith("s") or b.endswith("s")) and len(a_stem) >= 3 and a_stem == b_stem)
+
+
+def _prefix_match(a: str, b: str) -> bool:
+    return len(a) >= 6 and len(b) >= 6 and a[:5] == b[:5]
+
+
+def _fuzzy_match(a: str, b: str) -> bool:
+    if len(a) < 6 or len(b) < 6:
+        return False
+    if a[0] != b[0] or abs(len(a) - len(b)) > 2:
+        return False
+    return SequenceMatcher(None, a, b).ratio() >= 0.85
+
+
 def _words_match(a: str, b: str) -> bool:
     if a == b:
         return True
-    # Trailing "s" (nouns ↔ noun, rivers ↔ river).
-    a_stem = a.removesuffix("s")
-    b_stem = b.removesuffix("s")
-    if a == b_stem or b == a_stem or a_stem == b_stem:
-        if len(a) in (3, 4) or len(b) in (3, 4) or len(a_stem) in (3, 4) or len(b_stem) in (3, 4):
-            return True
-        # Longer simple plurals (so under-6 words need not rely on the 5-letter prefix).
-        if (a.endswith("s") or b.endswith("s")) and len(a_stem) >= 3 and a_stem == b_stem:
-            return True
+    if _trailing_s_match(a, b):
+        return True
     # Under 6 letters: exact or trailing-s only (no prefix / fuzzy).
     if len(a) < 6 or len(b) < 6:
         return False
-    if a[:5] == b[:5]:
-        return True
-    # Small typos: same first letter, similar length, high edit similarity.
-    if a[0] != b[0]:
-        return False
-    if abs(len(a) - len(b)) > 2:
-        return False
-    return SequenceMatcher(None, a, b).ratio() >= 0.85
+    return _prefix_match(a, b) or _fuzzy_match(a, b)
 
 
 def _chunk_is_relevant(text: str, topic_words: list[str]) -> bool:
     chunk_words = set(_LETTERS_WORD.findall(text.lower()))
     return any(_words_match(tw, cw) for tw in topic_words for cw in chunk_words)
+
+
+def _replace_alpha_run(token: str, replacement: str) -> str:
+    match = re.search(r"[A-Za-z]+", token)
+    if not match:
+        return token
+    return token[: match.start()] + replacement + token[match.end() :]
+
+
+def _correct_topic_typos(topic: str, chunks: list[Chunk]) -> str:
+    """Replace typo'd topic words (6+ letters) with the best matching chunk word; title only."""
+    freq: Counter[str] = Counter()
+    for chunk in chunks:
+        freq.update(_LETTERS_WORD.findall(chunk.text.lower()))
+    if not freq:
+        return topic
+
+    out: list[str] = []
+    for token in topic.split():
+        letters = "".join(ch for ch in token if ch.isalpha()).lower()
+        if not letters or letters in _STOPWORDS or len(letters) < 6:
+            out.append(token)
+            continue
+        if letters in freq:
+            out.append(token)
+            continue
+        if any(_trailing_s_match(letters, cw) for cw in freq):
+            out.append(token)
+            continue
+
+        best_word: str | None = None
+        best_ratio = -1.0
+        best_count = -1
+        for cw, count in freq.items():
+            if len(cw) < 6:
+                continue
+            if not (_prefix_match(letters, cw) or _fuzzy_match(letters, cw)):
+                continue
+            ratio = SequenceMatcher(None, letters, cw).ratio()
+            if ratio > best_ratio or (ratio == best_ratio and count > best_count):
+                best_ratio = ratio
+                best_count = count
+                best_word = cw
+        if best_word is None:
+            out.append(token)
+            continue
+        out.append(_replace_alpha_run(token, best_word))
+    return " ".join(out)
 
 
 def _is_reference_opener(sentence: str) -> bool:

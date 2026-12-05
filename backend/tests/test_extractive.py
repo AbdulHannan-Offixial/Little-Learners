@@ -283,6 +283,97 @@ def test_relevance_elephant_does_not_match_government():
     assert not _words_match("elephant", "government")
 
 
+def test_title_corrects_computr_to_computer():
+    chunks = [
+        _chunk(
+            "A computer stores facts on a network. People use a computer every day. "
+            "A network links many computers together. Screens show what the computer does."
+        )
+    ]
+    lesson = build_extractive_lesson("What is a computr network?", "Computer", chunks)
+    assert lesson is not None
+    assert lesson["title"] == "What is a Computer Network?"
+    validate_lesson_dict(lesson)
+
+
+def test_title_corrects_gorvernment_to_government():
+    chunks = [
+        _chunk(
+            "A government makes rules for people. People vote to choose leaders. "
+            "Leaders help towns and cities grow. Citizens follow the laws each day."
+        )
+    ]
+    lesson = build_extractive_lesson("What is gorvernment?", "Geography", chunks)
+    assert lesson is not None
+    assert lesson["title"] == "What is Government?"
+
+
+def test_title_keeps_correctly_spelled_topic():
+    chunks = [
+        _chunk(
+            "A computer stores facts for us. People use computers every day. "
+            "A keyboard helps you type words. Screens show what the computer does."
+        )
+    ]
+    lesson = build_extractive_lesson("What is a computer?", "Computer", chunks)
+    assert lesson is not None
+    assert lesson["title"] == "What is a Computer?"
+
+
+def test_title_keeps_unmatched_long_word():
+    chunks = [
+        _chunk(
+            "A computer stores facts for us. People use computers every day. "
+            "A keyboard helps you type words. Screens show what the computer does."
+        )
+    ]
+    lesson = build_extractive_lesson("computer xyzabcqwerty", "Computer", chunks)
+    assert lesson is not None
+    assert "Xyzabcqwerty" in lesson["title"] or "xyzabcqwerty" in lesson["title"].lower()
+    assert "Computer" in lesson["title"]
+
+
+def test_title_never_replaces_stopword():
+    chunks = [
+        _chunk(
+            "A computer stores facts for us. People use computers every day. "
+            "A keyboard helps you type words. Screens show what the computer does."
+        )
+    ]
+    lesson = build_extractive_lesson("about computer", "Computer", chunks)
+    assert lesson is not None
+    # "about" is a stopword — must stay, not be swapped for a chunk word
+    assert lesson["title"].split()[0].lower() == "about"
+
+
+def test_empty_topic_title_uses_subject_name():
+    chunks = [
+        _chunk(
+            "Rivers carry water to the sea. Lakes hold fresh water too. "
+            "Rain fills rivers after a storm."
+        )
+    ]
+    lesson = build_extractive_lesson("", "Geography", chunks)
+    assert lesson is not None
+    assert lesson["title"] == "Geography"
+
+
+def test_title_correction_does_not_change_sentences():
+    chunks = [
+        _chunk(
+            "A computer stores facts for us. People use computers every day. "
+            "A keyboard helps you type words. Screens show what the computer does."
+        )
+    ]
+    lesson = build_extractive_lesson("computr", "Computer", chunks)
+    assert lesson is not None
+    assert lesson["title"] == "Computer"
+    joined = _story_joined(lesson)
+    assert "computr" not in joined.lower()
+    assert "A computer stores facts for us." in joined
+    validate_lesson_dict(lesson)
+
+
 def test_relevance_gate_prefix_match_percentage():
     chunks = [
         _chunk(
