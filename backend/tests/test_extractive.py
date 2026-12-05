@@ -1,7 +1,7 @@
 """Tests for extractive (no-LLM) lesson building from retrieved chunks."""
 import pytest
 from app.interfaces import Chunk
-from app.pipeline.extractive import build_extractive_lesson, title_case
+from app.pipeline.extractive import build_extractive_lesson, title_case, _words_match
 from app.verification.schema_check import validate_lesson_dict
 
 
@@ -207,6 +207,80 @@ def test_relevance_gate_rejects_unrelated_atmosphere_for_sky_blue():
         )
     ]
     assert build_extractive_lesson("Why is the sky blue?", "Science", chunks) is None
+
+
+def test_relevance_typo_gorvernment_matches_government():
+    chunks = [
+        _chunk(
+            "A government makes rules for people. People vote to choose leaders. "
+            "Leaders help towns and cities grow. Citizens follow the laws each day."
+        )
+    ]
+    assert build_extractive_lesson("gorvernment", "Geography", chunks) is not None
+
+
+def test_relevance_typo_goverment_matches_government():
+    chunks = [
+        _chunk(
+            "A government makes rules for people. People vote to choose leaders. "
+            "Leaders help towns and cities grow. Citizens follow the laws each day."
+        )
+    ]
+    assert build_extractive_lesson("goverment", "Geography", chunks) is not None
+
+
+def test_relevance_typo_percentge_matches_percentage():
+    chunks = [
+        _chunk(
+            "Percentage means a part of one hundred. People use percentage to compare. "
+            "A percentage is a share of a whole. Children learn percentage at school."
+        )
+    ]
+    assert build_extractive_lesson("percentge", "Math", chunks) is not None
+
+
+def test_relevance_typo_computr_matches_computer():
+    chunks = [
+        _chunk(
+            "A computer stores facts for us. People use computers every day. "
+            "A keyboard helps you type words. Screens show what the computer does."
+        )
+    ]
+    assert build_extractive_lesson("computr", "Computer", chunks) is not None
+
+
+def test_relevance_noun_does_not_match_none():
+    chunks = [
+        _chunk(
+            "None means not any of the things. Children hear none in class often. "
+            "Teachers explain none with simple games. Friends share none of the snacks."
+        )
+    ]
+    assert build_extractive_lesson("noun", "English", chunks) is None
+    assert not _words_match("noun", "none")
+
+
+def test_relevance_planet_does_not_match_plane():
+    # plane has 5 letters: under 6 needs exact or trailing-s, not fuzzy/prefix stem tricks.
+    chunks = [
+        _chunk(
+            "A plane flies high across the sky. People ride a plane on long trips. "
+            "Pilots steer the plane with care. Bags sit under the plane before takeoff."
+        )
+    ]
+    assert build_extractive_lesson("planet", "Science", chunks) is None
+    assert not _words_match("planet", "plane")
+
+
+def test_relevance_elephant_does_not_match_government():
+    chunks = [
+        _chunk(
+            "A government makes rules for people. People vote to choose leaders. "
+            "Leaders help towns and cities grow. Citizens follow the laws each day."
+        )
+    ]
+    assert build_extractive_lesson("elephant", "Geography", chunks) is None
+    assert not _words_match("elephant", "government")
 
 
 def test_relevance_gate_prefix_match_percentage():

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from difflib import SequenceMatcher
 
 from app.config import DATA_TO_FRONTEND_SUBJECT
 from app.interfaces import Chunk
@@ -254,18 +255,30 @@ def _topic_words(topic: str) -> list[str]:
 def _words_match(a: str, b: str) -> bool:
     if a == b:
         return True
-    if len(a) >= 5 and len(b) >= 5 and a[:5] == b[:5]:
-        return True
-    # Short words (3–4 letters): allow one trailing "s" (nouns ↔ noun).
+    # Trailing "s" (nouns ↔ noun, rivers ↔ river).
     a_stem = a.removesuffix("s")
     b_stem = b.removesuffix("s")
-    if len(a) in (3, 4) or len(b) in (3, 4) or len(a_stem) in (3, 4) or len(b_stem) in (3, 4):
-        return a == b_stem or b == a_stem or a_stem == b_stem
-    return False
+    if a == b_stem or b == a_stem or a_stem == b_stem:
+        if len(a) in (3, 4) or len(b) in (3, 4) or len(a_stem) in (3, 4) or len(b_stem) in (3, 4):
+            return True
+        # Longer simple plurals (so under-6 words need not rely on the 5-letter prefix).
+        if (a.endswith("s") or b.endswith("s")) and len(a_stem) >= 3 and a_stem == b_stem:
+            return True
+    # Under 6 letters: exact or trailing-s only (no prefix / fuzzy).
+    if len(a) < 6 or len(b) < 6:
+        return False
+    if a[:5] == b[:5]:
+        return True
+    # Small typos: same first letter, similar length, high edit similarity.
+    if a[0] != b[0]:
+        return False
+    if abs(len(a) - len(b)) > 2:
+        return False
+    return SequenceMatcher(None, a, b).ratio() >= 0.85
 
 
 def _chunk_is_relevant(text: str, topic_words: list[str]) -> bool:
-    chunk_words = _LETTERS_WORD.findall(text.lower())
+    chunk_words = set(_LETTERS_WORD.findall(text.lower()))
     return any(_words_match(tw, cw) for tw in topic_words for cw in chunk_words)
 
 
