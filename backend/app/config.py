@@ -22,6 +22,16 @@ SUBJECT_TO_DATA: dict[str, str | None] = {
     "Science": None,
 }
 
+# Data subject labels -> frontend Lesson.subject values (inverse of SUBJECT_TO_DATA where known).
+# Provisional: Social Science -> Science; the Science vs Social Science decision is still open with the team.
+DATA_TO_FRONTEND_SUBJECT: dict[str, str] = {
+    "English": "English",
+    "Mathematics": "Math",
+    "Geography": "Geography",
+    "Computer Science": "Computer",
+    "Social Science": "Science",
+}
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")

@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from app.config import DATA_TO_FRONTEND_SUBJECT
 from app.interfaces import Chunk
 from app.verification.reading_level import count_syllables
 
@@ -91,8 +92,43 @@ _SUBJECT_EMOJI = {
     "Computer": "💻",
 }
 
+# Stay lowercase in titles unless they are the first word.
+_SMALL_TITLE_WORDS: frozenset[str] = frozenset(
+    {"a", "an", "the", "of", "in", "on", "to", "and", "or", "is", "are", "do", "does", "for"}
+)
+
 # Leave room for an optional quiz + the Learn more story (schema max 12 blocks).
 _MAX_STORY_BLOCKS = 5
+
+
+def title_case(text: str) -> str:
+    """Title-case for lesson titles: keep small words lower (unless first); never Child'S."""
+    if not text:
+        return text
+    words = text.split()
+    out: list[str] = []
+    for index, word in enumerate(words):
+        lowered = word.lower()
+        letters = "".join(ch for ch in lowered if ch.isalpha())
+        if index > 0 and letters in _SMALL_TITLE_WORDS:
+            out.append(lowered)
+            continue
+        chars = list(lowered)
+        for i, ch in enumerate(chars):
+            if ch.isalpha():
+                chars[i] = ch.upper()
+                break
+        out.append("".join(chars))
+    return " ".join(out)
+
+
+def _resolve_subject(request_subject: str | None, best_chunk: Chunk) -> str:
+    if request_subject:
+        return request_subject
+    data_subject = best_chunk.subject
+    if not data_subject:
+        return "Science"
+    return DATA_TO_FRONTEND_SUBJECT.get(data_subject, "Science")
 
 
 def build_extractive_lesson(topic: str, subject: str | None, chunks: list[Chunk]) -> dict | None:
@@ -122,9 +158,9 @@ def build_extractive_lesson(topic: str, subject: str | None, chunks: list[Chunk]
 
     sentences = _prefer_non_pronoun_opening(sentences)
 
-    resolved_subject = subject or "Science"
+    resolved_subject = _resolve_subject(subject, ordered[0])
     title_source = (topic or "").strip() or resolved_subject
-    title = title_source.title()
+    title = title_case(title_source)
     emoji = _SUBJECT_EMOJI.get(resolved_subject, "📖")
     best_source = ordered[0].source or "our sources"
 

@@ -7,6 +7,12 @@ from app.retrieval.adapter import FaissRetriever
 from app.retrieval.stub import StubRetriever
 
 
+def test_chunk_subject_defaults_to_none_and_old_constructor_works():
+    chunk = Chunk(text="t", source="s", url="u", score=0.5)
+    assert chunk.subject is None
+    assert chunk.text == "t" and chunk.source == "s" and chunk.url == "u" and chunk.score == 0.5
+
+
 def test_stub_returns_chunks_about_the_topic():
     chunks = StubRetriever().retrieve("volcanoes", "Geography", k=4)
     assert chunks and all(isinstance(c, Chunk) for c in chunks)
@@ -125,6 +131,30 @@ def test_faiss_min_score_keeps_only_high_enough_chunks(tmp_path, monkeypatch):
     chunks = retriever.retrieve("rivers", "Geography", k=4)
     assert [c.score for c in chunks] == [0.50, 0.45]
     assert all(c.score >= 0.45 for c in chunks)
+
+
+def test_faiss_fills_chunk_subject_from_metadata(tmp_path, monkeypatch):
+    records = [
+        {
+            "text": "strong match about rivers",
+            "title": "River",
+            "source": "simple_wikipedia",
+            "source_url": "",
+            "subject": "Mathematics",
+        },
+        {
+            "text": "another match about rivers",
+            "title": "Stream",
+            "source": "simple_wikipedia",
+            "source_url": "",
+            "subject": "Geography",
+        },
+    ]
+    retriever = _fake_ready_retriever(
+        tmp_path, monkeypatch, scores=[0.9, 0.8], records=records, min_score=0.0
+    )
+    chunks = retriever.retrieve("rivers", subject=None, k=2)
+    assert [c.subject for c in chunks] == ["Mathematics", "Geography"]
 
 
 def test_faiss_min_score_returns_empty_when_all_below(tmp_path, monkeypatch):

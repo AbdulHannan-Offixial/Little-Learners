@@ -1,6 +1,7 @@
 """Tests for extractive (no-LLM) lesson building from retrieved chunks."""
+import pytest
 from app.interfaces import Chunk
-from app.pipeline.extractive import build_extractive_lesson
+from app.pipeline.extractive import build_extractive_lesson, title_case
 from app.verification.schema_check import validate_lesson_dict
 
 
@@ -339,3 +340,78 @@ def test_lesson_still_validates_with_quiz_and_stories():
     lesson = build_extractive_lesson("percentage", "Math", chunks)
     assert lesson is not None
     validate_lesson_dict(lesson)
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("child's", "Child's"),
+        ("What is a noun?", "What is a Noun?"),
+        ("why do plants need the sun?", "Why do Plants Need the Sun?"),
+        ("", ""),
+        ("rivers", "Rivers"),
+        ("WHY DO PLANTS NEED THE SUN?", "Why do Plants Need the Sun?"),
+    ],
+)
+def test_title_case(raw, expected):
+    assert title_case(raw) == expected
+
+
+def _rich_chunk(text: str, *, subject: str | None = None, score: float = 1.0) -> Chunk:
+    return Chunk(
+        text=text,
+        source="Simple English Wikipedia: Topic",
+        url="",
+        score=score,
+        subject=subject,
+    )
+
+
+_ENOUGH = (
+    "Rivers carry fresh water downhill. Fish live in many rivers. "
+    "People use rivers for travel and farming. Birds nest near quiet rivers."
+)
+
+
+@pytest.mark.parametrize(
+    ("data_subject", "frontend_subject", "emoji"),
+    [
+        ("English", "English", "📚"),
+        ("Mathematics", "Math", "🔢"),
+        ("Geography", "Geography", "🌍"),
+        ("Computer Science", "Computer", "💻"),
+        ("Social Science", "Science", "🔬"),
+    ],
+)
+def test_infer_subject_and_emoji_from_best_chunk(data_subject, frontend_subject, emoji):
+    chunks = [_rich_chunk(_ENOUGH, subject=data_subject, score=0.9)]
+    lesson = build_extractive_lesson("rivers", None, chunks)
+    assert lesson is not None
+    assert lesson["subject"] == frontend_subject
+    assert lesson["emoji"] == emoji
+
+
+def test_request_subject_overrides_chunk_subject():
+    chunks = [_rich_chunk(_ENOUGH, subject="Geography", score=0.9)]
+    lesson = build_extractive_lesson("rivers", "Math", chunks)
+    assert lesson is not None
+    assert lesson["subject"] == "Math"
+    assert lesson["emoji"] == "🔢"
+
+
+def test_unknown_or_missing_chunk_subject_falls_back_to_science():
+    missing = build_extractive_lesson("rivers", None, [_rich_chunk(_ENOUGH, subject=None)])
+    unknown = build_extractive_lesson("rivers", None, [_rich_chunk(_ENOUGH, subject="Astronomy")])
+    assert missing is not None and missing["subject"] == "Science" and missing["emoji"] == "🔬"
+    assert unknown is not None and unknown["subject"] == "Science" and unknown["emoji"] == "🔬"
+
+
+def test_title_case_used_for_extractive_title():
+    plants = (
+        "Plants need sunlight to make food. Leaves catch light from the sun. "
+        "Roots take water from the soil. Green plants grow toward the light."
+    )
+    chunks = [_rich_chunk(plants, subject="Geography")]
+    lesson = build_extractive_lesson("why do plants need the sun?", "Geography", chunks)
+    assert lesson is not None
+    assert lesson["title"] == "Why do Plants Need the Sun?"

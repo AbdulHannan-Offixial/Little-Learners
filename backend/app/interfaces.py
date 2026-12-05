@@ -40,6 +40,7 @@ class Chunk:
     source: str        # e.g. "Simple English Wikipedia: Photosynthesis"
     url: str = ""      # link to the source, if known
     score: float = 0.0  # similarity score (higher = more relevant)
+    subject: str | None = None  # data-side subject label when known (e.g. "Mathematics")
 
 
 class Retriever(Protocol):

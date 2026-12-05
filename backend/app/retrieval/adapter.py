@@ -142,6 +142,7 @@ class FaissRetriever:
                     source=f"{label}: {record.get('title', '')}",
                     url=record.get("source_url", ""),
                     score=score_f,
+                    subject=record.get("subject"),
                 )
             )
             if len(chunks) >= k:

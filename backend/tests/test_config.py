@@ -1,6 +1,6 @@
 import logging
 
-from app.config import REPO_ROOT, SUBJECT_TO_DATA, Settings
+from app.config import DATA_TO_FRONTEND_SUBJECT, REPO_ROOT, SUBJECT_TO_DATA, Settings
 from app.logging_setup import setup_logging
 
 
@@ -48,6 +48,14 @@ def test_subject_mapping():
     assert SUBJECT_TO_DATA["Computer"] == "Computer Science"
     assert SUBJECT_TO_DATA["Science"] is None
     assert set(SUBJECT_TO_DATA) == {"English", "Math", "Geography", "Science", "Computer"}
+
+
+def test_data_to_frontend_subject_mapping():
+    assert DATA_TO_FRONTEND_SUBJECT["English"] == "English"
+    assert DATA_TO_FRONTEND_SUBJECT["Mathematics"] == "Math"
+    assert DATA_TO_FRONTEND_SUBJECT["Geography"] == "Geography"
+    assert DATA_TO_FRONTEND_SUBJECT["Computer Science"] == "Computer"
+    assert DATA_TO_FRONTEND_SUBJECT["Social Science"] == "Science"
 
 
 def _our_handlers():
