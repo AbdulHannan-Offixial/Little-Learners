@@ -330,6 +330,78 @@ def test_first_story_sentence_skips_pronoun_openers():
     validate_lesson_dict(lesson)
 
 
+def test_reference_opener_from_next_chunk_is_dropped():
+    chunk_a = _chunk(
+        "A government makes rules for people. People vote to choose leaders. "
+        "Leaders help towns and cities grow.",
+        score=1.0,
+    )
+    chunk_b = _chunk(
+        "This territory may be a country, a state or a region. "
+        "Governments collect taxes to pay for schools. "
+        "Many governments write laws for safety. "
+        "Citizens follow the laws of their land.",
+        score=0.9,
+    )
+    lesson = build_extractive_lesson("government", "Geography", [chunk_a, chunk_b])
+    assert lesson is not None
+    joined = _story_joined(lesson)
+    assert "This territory may be a country, a state or a region." not in joined
+    for sentence in joined.replace("!", ".").replace("?", ".").split("."):
+        sentence = sentence.strip()
+        if not sentence or sentence.startswith("Learn more"):
+            continue
+        first = sentence.split()[0].rstrip(".,!?;:\"'").lower()
+        assert first not in {"this", "it", "they"}
+
+
+def test_reference_opener_kept_when_same_chunk_predecessor_kept():
+    chunks = [
+        _chunk(
+            "Percent means out of one hundred. It is often shown with the symbol %. "
+            "People use percent to compare amounts. A percent is a part of a whole."
+        )
+    ]
+    lesson = build_extractive_lesson("percentage", "Math", chunks)
+    assert lesson is not None
+    joined = _story_joined(lesson)
+    assert "Percent means out of one hundred." in joined
+    assert "It is often shown with the symbol %." in joined
+
+
+def test_reference_opener_dropped_when_predecessor_was_dropped():
+    # Predecessor is too long (>16 words), so the following "It ..." has no kept predecessor.
+    chunks = [
+        _chunk(
+            "Rivers carry water from hills down to the sea across many lands and past big towns every day. "
+            "It flows toward the wide blue sea. "
+            "Fish live in many rivers. Birds nest near quiet rivers. "
+            "People use rivers for travel and farming."
+        )
+    ]
+    lesson = build_extractive_lesson("rivers", "Geography", chunks)
+    assert lesson is not None
+    joined = _story_joined(lesson)
+    assert "It flows toward the wide blue sea." not in joined
+
+
+def test_reference_opener_at_start_of_chunk_is_dropped():
+    chunks = [
+        _chunk(
+            "They live in many rivers around the world. "
+            "Fish swim in clear river water. "
+            "Birds nest near quiet rivers. "
+            "People use rivers for travel and farming."
+        )
+    ]
+    lesson = build_extractive_lesson("rivers", "Geography", chunks)
+    assert lesson is not None
+    joined = _story_joined(lesson)
+    assert "They live in many rivers around the world." not in joined
+    first_story = next(b for b in lesson["blocks"] if b["type"] == "story")
+    assert not first_story["text"].lower().startswith("they ")
+
+
 def test_lesson_still_validates_with_quiz_and_stories():
     chunks = [
         _chunk(

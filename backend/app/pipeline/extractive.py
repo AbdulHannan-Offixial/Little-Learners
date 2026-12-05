@@ -66,21 +66,25 @@ _STOPWORDS: frozenset[str] = frozenset(
     }
 )
 
-# Must not open the lesson when a better sentence exists.
-_BAD_OPENERS: frozenset[str] = frozenset(
+# Sentences that point at something said earlier — keep only when that earlier sentence is kept too.
+_REFERENCE_OPENERS: frozenset[str] = frozenset(
     {
-        "It",
-        "Its",
-        "They",
-        "Their",
-        "This",
-        "These",
-        "That",
-        "Those",
-        "He",
-        "She",
-        "His",
-        "Her",
+        "it",
+        "its",
+        "this",
+        "these",
+        "that",
+        "those",
+        "they",
+        "their",
+        "them",
+        "he",
+        "she",
+        "his",
+        "her",
+        "such",
+        "there",
+        "here",
     }
 )
 
@@ -146,17 +150,28 @@ def build_extractive_lesson(topic: str, subject: str | None, chunks: list[Chunk]
     sentences: list[str] = []
     seen: set[str] = set()
     for chunk in ordered:
-        for sentence in _usable_sentences(chunk.text):
+        prev_kept: str | None = None
+        for sentence in _chunk_sentences(chunk.text):
+            is_ref = _is_reference_opener(sentence)
+            usable = _is_usable(sentence)
+            if is_ref:
+                # Same-chunk predecessor must have been kept and still sit just before us.
+                if prev_kept is None or not sentences or sentences[-1] != prev_kept:
+                    prev_kept = None
+                    continue
+            if not usable:
+                prev_kept = None
+                continue
             key = sentence.lower()
             if key in seen:
+                prev_kept = None
                 continue
             seen.add(key)
             sentences.append(sentence)
+            prev_kept = sentence
 
     if len(sentences) < 3:
         return None
-
-    sentences = _prefer_non_pronoun_opening(sentences)
 
     resolved_subject = _resolve_subject(subject, ordered[0])
     title_source = (topic or "").strip() or resolved_subject
@@ -217,15 +232,25 @@ def _chunk_is_relevant(text: str, topic_words: list[str]) -> bool:
     return any(_words_match(tw, cw) for tw in topic_words for cw in chunk_words)
 
 
-def _prefer_non_pronoun_opening(sentences: list[str]) -> list[str]:
-    """Move the first non It/This/... sentence to the front; keep order if none qualify."""
-    for index, sentence in enumerate(sentences):
-        first = sentence.split()[0].rstrip(".,!?;:\"'")
-        if first not in _BAD_OPENERS:
-            if index == 0:
-                return sentences
-            return [sentence, *sentences[:index], *sentences[index + 1 :]]
-    return sentences
+def _is_reference_opener(sentence: str) -> bool:
+    first = sentence.split()[0].rstrip(".,!?;:\"'").lower()
+    return first in _REFERENCE_OPENERS
+
+
+def _chunk_sentences(text: str) -> list[str]:
+    """All cleaned sentences from a chunk, in original order (usable or not)."""
+    cleaned = _clean_text(text)
+    if not cleaned:
+        return []
+    out: list[str] = []
+    for part in _SENTENCE_SPLIT.split(cleaned):
+        sentence = part.strip()
+        if not sentence:
+            continue
+        if sentence[-1] not in ".!?":
+            sentence = sentence + "."
+        out.append(sentence)
+    return out
 
 
 def _content_letter_words(sentence: str, *, skip_first: bool) -> list[str]:
@@ -316,21 +341,7 @@ def _clean_text(text: str) -> str:
 
 
 def _usable_sentences(text: str) -> list[str]:
-    cleaned = _clean_text(text)
-    if not cleaned:
-        return []
-    # Ensure terminal punctuation so a trailing clause still counts as a sentence.
-    raw_parts = _SENTENCE_SPLIT.split(cleaned)
-    out: list[str] = []
-    for part in raw_parts:
-        sentence = part.strip()
-        if not sentence:
-            continue
-        if sentence[-1] not in ".!?":
-            sentence = sentence + "."
-        if _is_usable(sentence):
-            out.append(sentence)
-    return out
+    return [s for s in _chunk_sentences(text) if _is_usable(s)]
 
 
 def _is_usable(sentence: str) -> bool:
