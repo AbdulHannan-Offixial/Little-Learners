@@ -1,14 +1,14 @@
 # Retrieval eval: old index vs new index
 
 - Questions: 250
-- Overall hit rate: **old 46.0%** (115/250) vs **new 60.0%** (150/250)
-- Avg time / question: old 1.720s vs new 1.765s
+- Overall hit rate: **old 46.4%** (116/250) vs **new 60.4%** (151/250)
+- Avg time / question: old 1.521s vs new 1.341s
 
 ## Hit rate per subject
 
 | Subject | Old | New |
 |---------|----:|----:|
-| Computer Science | 68.0% (34/50) | 66.0% (33/50) |
+| Computer Science | 70.0% (35/50) | 68.0% (34/50) |
 | English | 54.0% (27/50) | 62.0% (31/50) |
 | Geography | 44.0% (22/50) | 84.0% (42/50) |
 | Mathematics | 24.0% (12/50) | 34.0% (17/50) |
@@ -18,7 +18,6 @@
 
 | Topic | Subject | Hit rate |
 |-------|---------|---------:|
-| Computers and Programming | Computer Science | 0.0% (0/1) |
 | Culture and Society | Social Science | 0.0% (0/1) |
 | Decimals | Mathematics | 0.0% (0/4) |
 | Geometry | Mathematics | 0.0% (0/5) |
@@ -62,6 +61,7 @@
 | Capitals | Geography | 100.0% (4/4) |
 | Climate | Geography | 100.0% (3/3) |
 | Computers | Computer Science | 100.0% (2/2) |
+| Computers and Programming | Computer Science | 100.0% (1/1) |
 | Continents | Geography | 100.0% (6/6) |
 | Countries | Geography | 100.0% (3/3) |
 | Earth | Geography | 100.0% (3/3) |
@@ -77,7 +77,7 @@
 | Software | Computer Science | 100.0% (2/2) |
 | Weather | Geography | 100.0% (3/3) |
 
-## New-index misses (100)
+## New-index misses (99)
 
 - **[Computer Science / Hardware]** What is a monitor used for?  — reason=`failed keyword check`, top=`Computer monitor` score=0.6269271373748779
 - **[Computer Science / Output Devices]** Which computer device produces sound?  — reason=`failed keyword check`, top=`Computer` score=0.6134439706802368
@@ -95,7 +95,6 @@
 - **[Computer Science / Networks and Internet]** A tablet is connected to Wi-Fi, but it cannot open any websites. Does this always mean the tablet is broken? Give two possible reasons.  — reason=`below 0.45`, top=`Computer network` score=0.43076780438423157
 - **[Computer Science / Digital Safety]** You receive a message saying you have won a free tablet, but you must enter your name, home address, and password to claim it. What should you do and why?  — reason=`below 0.45`, top=`Computer` score=0.4023512005805969
 - **[Computer Science / Digital Safety]** A friend wants to post a photograph of you online without asking. Why should you talk about it first, and what should you do if you are uncomfortable?  — reason=`below 0.45`, top=`Internet` score=0.44810253381729126
-- **[Computer Science / Computers and Programming]** Imagine you are designing a simple computer game. Describe three things the game needs, including an input, a process, and an output.  — reason=`off-topic`, top=`Computer` score=0.5793794989585876
 - **[English / Verbs]** Identify the action word in this sentence: The dog barks loudly.  — reason=`below 0.45`, top=`Verb` score=0.4335189461708069
 - **[English / Adjectives]** Find the adjective in this sentence: The small cat is sleeping.  — reason=`below 0.45`, top=`Verb` score=0.4467960596084595
 - **[English / Grammar]** Choose the correct word: She ___ a good student. (is, are, am)  — reason=`below 0.45`, top=`Verb` score=0.41825491189956665
