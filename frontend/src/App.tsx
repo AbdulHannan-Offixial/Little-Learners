@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { fetchLesson } from "./api";
 import { BlockView } from "./components/Blocks";
-import { countGraded, isGraded } from "./scoring";
+import { countGraded, getResult, isGraded } from "./scoring";
 import type { Lesson, Refusal, Subject } from "./types";
 
 const SUBJECTS: Subject[] = ["English", "Math", "Geography", "Science", "Computer"];
@@ -59,6 +59,7 @@ export default function App() {
   }
 
   const graded = lesson ? countGraded(lesson.blocks) : 0;
+  const result = getResult(score, graded);
   const next = () => {
     if (!lesson) return;
     if (i + 1 >= lesson.blocks.length) setScreen("done");
@@ -152,14 +153,26 @@ export default function App() {
                   </>
                 )}
 
-                {screen === "done" && (
-                  <div className="card center">
+                {screen === "done" && lesson && (
+                  <div className="card center done-card">
                     <motion.div className="hero-emoji" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring" }}>🏆</motion.div>
-                    <h2>Great job!</h2>
-                    {graded > 0 && <p className="story">You got {score} out of {graded} on the first try.</p>}
-                    <div className="stars">{[0, 1, 2].map((k) => (
-                      <motion.span key={k} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 + k * 0.25 }}>⭐</motion.span>))}</div>
-                    <button className="btn" onClick={reset}>Learn something new</button>
+                    <h2>{result.title}</h2>
+                    <p className="story">{result.message}</p>
+                    {graded > 0 && <p className="note">You got {score} out of {graded} on the first try.</p>}
+                    <div className="stars" role="img" aria-label={`${result.stars} out of 3 stars`}>
+                      {Array.from({ length: result.stars }, (_, k) => (
+                        <span key={`f${k}`} className="star star-fill">⭐</span>
+                      ))}
+                      {Array.from({ length: 3 - result.stars }, (_, k) => (
+                        <span key={`e${k}`} className="star star-empty" aria-hidden="true">⭐</span>
+                      ))}
+                    </div>
+                    <div className="done-actions">
+                      {result.stars < 3 && (
+                        <button className="btn alt" onClick={() => play(lesson)}>Try this lesson again</button>
+                      )}
+                      <button className="btn" onClick={reset}>Learn something new</button>
+                    </div>
                   </div>
                 )}
               </div>

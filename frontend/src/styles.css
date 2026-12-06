@@ -138,3 +138,18 @@ h2 { font-size: 1.35rem; margin-bottom: 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .chip { font: inherit; font-weight: 800; font-size: 0.95rem; color: var(--text); background: var(--surface2); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; cursor: pointer; }
 .chip:hover { border-color: var(--g1); }
+
+/* Done-screen stars and actions */
+.done-card { max-width: 100%; overflow-x: hidden; }
+.star-fill { display: inline-block; animation: star-pop 0.45s ease both; }
+.star-fill:nth-child(1) { animation-delay: 0s; }
+.star-fill:nth-child(2) { animation-delay: 0.15s; }
+.star-fill:nth-child(3) { animation-delay: 0.3s; }
+.star-empty { opacity: 0.28; }
+@keyframes star-pop {
+  0% { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.done-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 8px; max-width: 100%; }
+.done-actions .btn { min-height: 44px; margin-top: 0; max-width: 100%; }
