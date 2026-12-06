@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { fetchLesson } from "./api";
 import { BlockView } from "./components/Blocks";
+import { countGraded, isGraded } from "./scoring";
 import type { Lesson, Refusal, Subject } from "./types";
 
 const SUBJECTS: Subject[] = ["English", "Math", "Geography", "Science", "Computer"];
@@ -37,7 +38,7 @@ export default function App() {
   }, [dark]);
 
   const play = (l: Lesson) => { setLesson(l); setI(0); setScore(0); setReady(false); setScreen("lesson"); };
-  const reset = () => { setTopic(""); setSubject(null); setScreen("home"); };
+  const reset = () => { setTopic(""); setSubject(null); setScore(0); setScreen("home"); };
 
   async function start(q?: string) {
     const t = (q ?? topic).trim();
@@ -57,7 +58,7 @@ export default function App() {
     } finally { clearTimeout(timer); }
   }
 
-  const graded = lesson ? lesson.blocks.filter((b) => b.type !== "story" && b.type !== "explainer").length : 0;
+  const graded = lesson ? countGraded(lesson.blocks) : 0;
   const next = () => {
     if (!lesson) return;
     if (i + 1 >= lesson.blocks.length) setScreen("done");
@@ -146,7 +147,7 @@ export default function App() {
                       <b>{lesson.emoji} {lesson.title}</b><span>{i + 1} of {lesson.blocks.length}</span>
                     </div>
                     <div className="bar"><div style={{ width: `${((i + 1) / lesson.blocks.length) * 100}%` }} /></div>
-                    <BlockView key={i} block={lesson.blocks[i]} onDone={(ok = true) => { setReady(true); if (ok) setScore((s) => s + 1); }} />
+                    <BlockView key={i} block={lesson.blocks[i]} onDone={(ok?: boolean) => { setReady(true); if (ok === true && isGraded(lesson.blocks[i].type)) setScore((s) => s + 1); }} />
                     <button className="btn next" disabled={!ready} onClick={next}>{i + 1 >= lesson.blocks.length ? "Finish" : "Next"}</button>
                   </>
                 )}
@@ -155,7 +156,7 @@ export default function App() {
                   <div className="card center">
                     <motion.div className="hero-emoji" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring" }}>🏆</motion.div>
                     <h2>Great job!</h2>
-                    {graded > 0 && <p className="story">You got {Math.min(score, graded)} out of {graded} on the first try.</p>}
+                    {graded > 0 && <p className="story">You got {score} out of {graded} on the first try.</p>}
                     <div className="stars">{[0, 1, 2].map((k) => (
                       <motion.span key={k} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 + k * 0.25 }}>⭐</motion.span>))}</div>
                     <button className="btn" onClick={reset}>Learn something new</button>

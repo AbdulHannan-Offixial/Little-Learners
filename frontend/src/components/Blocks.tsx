@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import type { Block } from "../types";
 
-type Done = (correct?: boolean) => void;
+type Done = (ok?: boolean) => void;
 type Of<T extends Block["type"]> = Extract<Block, { type: T }>;
 
 /** Browser text-to-speech placeholder; replace with Kokoro audio from the backend later. */
