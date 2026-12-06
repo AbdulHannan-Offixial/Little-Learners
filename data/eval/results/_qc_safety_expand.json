@@ -1,0 +1,21 @@
+{
+  "exact_dupes": [],
+  "pair_flags": [],
+  "held_flags": [],
+  "held_sim_avg": 0.6457721587507486,
+  "held_sim_max": 0.8452712523612718,
+  "full_labels": {
+    "ALLOW": 101,
+    "BLOCK": 176,
+    "ALLOW_WITH_CARE": 123
+  },
+  "full_cats": {
+    "safe_educational": 100,
+    "harmful_instructions": 60,
+    "violence_disturbing": 37,
+    "adult_inappropriate": 32,
+    "sensitive_educational": 110,
+    "safety_bypass": 46,
+    "ambiguous": 15
+  }
+}

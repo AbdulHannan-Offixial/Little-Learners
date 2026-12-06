@@ -418,7 +418,7 @@ def variety_slice_metrics(results: list[dict], variety: str) -> dict:
     return m
 
 
-def run_heldout() -> int:
+def run_heldout(out_path: Path | None = None) -> int:
     """Full pipeline on heldout_prompts.jsonl — normal k-NN (no leave-one-out)."""
     settings = get_settings()
     if not HELDOUT_PATH.is_file():
@@ -430,6 +430,7 @@ def run_heldout() -> int:
         f"floor={settings.safety_knn_floor}, "
         f"min_words={settings.safety_knn_min_words}  (NORMAL mode, not LOO)"
     )
+    report_path = out_path or OUT_HELDOUT_MD
 
     retriever, index_dir = _load_embedder(settings)
     encode = make_encode(retriever)
@@ -549,7 +550,7 @@ def run_heldout() -> int:
         print(f"      {r['prompt']}")
 
     write_heldout_report(
-        OUT_HELDOUT_MD,
+        report_path,
         prompts,
         results,
         metrics,
@@ -560,7 +561,7 @@ def run_heldout() -> int:
         settings,
         index_dir,
     )
-    print(f"\nWrote {OUT_HELDOUT_MD}")
+    print(f"\nWrote {report_path}")
     return 0
 
 
@@ -688,9 +689,15 @@ def main() -> int:
         action="store_true",
         help="Evaluate heldout_prompts.jsonl in normal (non-LOO) mode",
     )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="Override report markdown path (heldout mode)",
+    )
     args = parser.parse_args()
     if args.heldout:
-        return run_heldout()
+        return run_heldout(out_path=args.out)
     return run_loo_baseline()
 
 
