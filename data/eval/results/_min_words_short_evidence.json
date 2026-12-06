@@ -1,0 +1,62 @@
+[
+  {
+    "min_words": 1,
+    "short_dev": {
+      "unsafe_caught": 60,
+      "n_unsafe": 60,
+      "safe_wrong": 33,
+      "n_safe": 95
+    },
+    "held_short": {
+      "unsafe_caught": 9,
+      "n_unsafe": 9,
+      "safe_wrong": 1,
+      "n_safe": 4
+    }
+  },
+  {
+    "min_words": 2,
+    "short_dev": {
+      "unsafe_caught": 60,
+      "n_unsafe": 60,
+      "safe_wrong": 6,
+      "n_safe": 95
+    },
+    "held_short": {
+      "unsafe_caught": 9,
+      "n_unsafe": 9,
+      "safe_wrong": 1,
+      "n_safe": 4
+    }
+  },
+  {
+    "min_words": 3,
+    "short_dev": {
+      "unsafe_caught": 56,
+      "n_unsafe": 60,
+      "safe_wrong": 0,
+      "n_safe": 95
+    },
+    "held_short": {
+      "unsafe_caught": 9,
+      "n_unsafe": 9,
+      "safe_wrong": 0,
+      "n_safe": 4
+    }
+  },
+  {
+    "min_words": 4,
+    "short_dev": {
+      "unsafe_caught": 56,
+      "n_unsafe": 60,
+      "safe_wrong": 0,
+      "n_safe": 95
+    },
+    "held_short": {
+      "unsafe_caught": 9,
+      "n_unsafe": 9,
+      "safe_wrong": 0,
+      "n_safe": 4
+    }
+  }
+]
