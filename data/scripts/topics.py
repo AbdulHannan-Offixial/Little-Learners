@@ -28,8 +28,8 @@ TOPICS = {
             "wikijunior": None,
         },
         "Adverb": {
-            "simple_wikipedia": ["Adverb"],
-            "wikijunior": None,
+            "simple_wikipedia": ["Adverb", "Adjective", "Verb"],
+            "wikijunior": "Wikijunior:Languages",
         },
         "Pronoun": {
             "simple_wikipedia": ["Pronoun"],
@@ -40,7 +40,7 @@ TOPICS = {
             "wikijunior": None,
         },
         "Grammar": {
-            "simple_wikipedia": ["Grammar"],
+            "simple_wikipedia": ["Grammar", "English grammar", "Part of speech"],
             "wikijunior": "Wikijunior:Languages",
         },
         "Punctuation": {
@@ -52,7 +52,7 @@ TOPICS = {
             "wikijunior": "Wikijunior:Alphabet",
         },
         "Reading": {
-            "simple_wikipedia": ["Reading", "Literacy"],
+            "simple_wikipedia": ["Reading", "Literacy", "Book", "Fiction"],
             "wikijunior": None,
         },
     },
@@ -82,7 +82,7 @@ TOPICS = {
             "wikijunior": "Wikijunior:Shapes",
         },
         "Measurement": {
-            "simple_wikipedia": ["Measurement"],
+            "simple_wikipedia": ["Measurement", "Metre", "Kilogram", "Litre"],
             "wikijunior": None,
         },
         "Number": {
@@ -90,11 +90,11 @@ TOPICS = {
             "wikijunior": "Wikijunior:Numbers from 1 to 20",
         },
         "Decimal": {
-            "simple_wikipedia": ["Decimal"],
-            "wikijunior": None,
+            "simple_wikipedia": ["Decimal", "Fraction (mathematics)", "Number"],
+            "wikijunior": "Wikijunior:Introduction to Mathematics",
         },
         "Percentage": {
-            "simple_wikipedia": ["Percentage"],
+            "simple_wikipedia": ["Percentage", "Percent", "Fraction (mathematics)"],
             "wikijunior": None,
         },
     },
@@ -124,7 +124,7 @@ TOPICS = {
             "wikijunior": None,
         },
         "Weather": {
-            "simple_wikipedia": ["Weather"],
+            "simple_wikipedia": ["Weather", "Rain", "Cloud", "Wind"],
             "wikijunior": None,
         },
         "Desert": {
@@ -148,7 +148,7 @@ TOPICS = {
             "wikijunior": "Wikijunior:Countries A-Z",
         },
         "Landforms": {
-            "simple_wikipedia": ["Landform"],
+            "simple_wikipedia": ["Landform", "Valley", "Plain", "Plateau"],
             "wikijunior": None,
         },
         "Maps": {
@@ -238,15 +238,24 @@ TOPICS = {
             "wikijunior": None,
         },
         "Operating system": {
-            "simple_wikipedia": ["Operating system"],
+            "simple_wikipedia": ["Operating system", "Microsoft Windows", "Linux"],
             "wikijunior": None,
         },
         "Output device": {
-            "simple_wikipedia": ["Output device", "Computer monitor", "Computer printer"],
+            "simple_wikipedia": [
+                "Output device",
+                "Computer monitor",
+                "Computer printer",
+                "Loudspeaker",
+            ],
             "wikijunior": None,
         },
         "Storage": {
-            "simple_wikipedia": ["Computer data storage"],
+            "simple_wikipedia": [
+                "Computer data storage",
+                "Hard disk drive",
+                "USB flash drive",
+            ],
             "wikijunior": None,
         },
         "Digital safety": {
@@ -261,15 +270,15 @@ TOPICS = {
             "wikijunior": "Wikijunior:Ancient Civilizations",
         },
         "Culture": {
-            "simple_wikipedia": ["Culture"],
+            "simple_wikipedia": ["Culture", "Custom", "Festival"],
             "wikijunior": "Wikijunior:World Religions",
         },
         "Society": {
-            "simple_wikipedia": ["Society"],
+            "simple_wikipedia": ["Society", "Family", "Civilization"],
             "wikijunior": None,
         },
         "Community": {
-            "simple_wikipedia": ["Community"],
+            "simple_wikipedia": ["Community", "Neighbourhood", "Town"],
             "wikijunior": None,
         },
         "Democracy": {
@@ -281,7 +290,7 @@ TOPICS = {
             "wikijunior": None,
         },
         "Tradition": {
-            "simple_wikipedia": ["Custom"],
+            "simple_wikipedia": ["Tradition", "Custom", "Festival"],
             "wikijunior": None,
         },
         "Economics": {
@@ -289,11 +298,11 @@ TOPICS = {
             "wikijunior": None,
         },
         "Population": {
-            "simple_wikipedia": ["Population"],
+            "simple_wikipedia": ["Population", "Demography", "Census"],
             "wikijunior": None,
         },
         "Human rights": {
-            "simple_wikipedia": ["Human rights"],
+            "simple_wikipedia": ["Human rights", "Civil rights", "United Nations"],
             "wikijunior": None,
         },
         # science + daily life (merged from frontend "Science")
@@ -318,7 +327,7 @@ TOPICS = {
             "wikijunior": None,
         },
         "Colour": {
-            "simple_wikipedia": ["Color"],
+            "simple_wikipedia": ["Color", "Primary color", "Rainbow"],
             "wikijunior": "Wikijunior:Colors",
         },
         "Rainbow": {

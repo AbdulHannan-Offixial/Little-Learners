@@ -4,7 +4,7 @@
     "retrieval_k": 4,
     "retrieval_min_score": 0.45,
     "hit_definition": "FaissRetriever returns >=1 chunk after subject+min_score+top-k, chunk passes extractive keyword gate, and any compound topic part (singular/plural) appears in passage text or title",
-    "on_topic_fix": "compound topics split on ' and '; hit if any part matches"
+    "data_version_note": "index_v2 after weak-topic fill (data v2.1)"
   },
   "old": {
     "index": "old",
@@ -3647,9 +3647,9 @@
     "index": "new",
     "index_dir": "B:\\My Workings\\PAF-IAST (Bachelor's)  2023-2028\\FYP\\FYP I\\Little-Learners\\data\\index_v2",
     "n": 250,
-    "hits": 151,
-    "hit_rate": 0.604,
-    "avg_time_s": 1.3410169424011837,
+    "hits": 157,
+    "hit_rate": 0.628,
+    "avg_time_s": 1.2506350575997494,
     "by_subject": {
       "Computer Science": {
         "n": 50,
@@ -3663,18 +3663,18 @@
       },
       "Geography": {
         "n": 50,
-        "hits": 42,
-        "hit_rate": 0.84
+        "hits": 44,
+        "hit_rate": 0.88
       },
       "Mathematics": {
         "n": 50,
-        "hits": 17,
-        "hit_rate": 0.34
+        "hits": 20,
+        "hit_rate": 0.4
       },
       "Social Science": {
         "n": 50,
-        "hits": 27,
-        "hit_rate": 0.54
+        "hits": 28,
+        "hit_rate": 0.56
       }
     },
     "by_topic": {
@@ -3722,8 +3722,8 @@
       },
       "Communities": {
         "n": 6,
-        "hits": 2,
-        "hit_rate": 0.3333333333333333,
+        "hits": 3,
+        "hit_rate": 0.5,
         "subject": "Social Science"
       },
       "Computers": {
@@ -3866,8 +3866,8 @@
       },
       "Landforms": {
         "n": 5,
-        "hits": 0,
-        "hit_rate": 0.0,
+        "hits": 2,
+        "hit_rate": 0.4,
         "subject": "Geography"
       },
       "Maps": {
@@ -3878,8 +3878,8 @@
       },
       "Measurement": {
         "n": 5,
-        "hits": 0,
-        "hit_rate": 0.0,
+        "hits": 3,
+        "hit_rate": 0.6,
         "subject": "Mathematics"
       },
       "Mountains": {
@@ -4039,7 +4039,7 @@
         "top_score": 0.7387367486953735,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9828182999626733
+        "time_s": 1.1762975999736227
       },
       {
         "id": "CS_002",
@@ -4052,7 +4052,7 @@
         "top_score": 0.660818338394165,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.154644800000824
+        "time_s": 1.314745900046546
       },
       {
         "id": "CS_003",
@@ -4065,7 +4065,7 @@
         "top_score": 0.6260254383087158,
         "n_chunks": 4,
         "n_usable": 2,
-        "time_s": 0.9959884000127204
+        "time_s": 0.9651966999517754
       },
       {
         "id": "CS_004",
@@ -4078,7 +4078,7 @@
         "top_score": 0.6269271373748779,
         "n_chunks": 4,
         "n_usable": 0,
-        "time_s": 1.0204426000127569
+        "time_s": 1.0213778999750502
       },
       {
         "id": "CS_005",
@@ -4091,7 +4091,7 @@
         "top_score": 0.5827887654304504,
         "n_chunks": 4,
         "n_usable": 1,
-        "time_s": 1.0391410000156611
+        "time_s": 1.0234380000038072
       },
       {
         "id": "CS_006",
@@ -4104,7 +4104,7 @@
         "top_score": 0.6056119799613953,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9920114999986254
+        "time_s": 0.982315799978096
       },
       {
         "id": "CS_007",
@@ -4117,7 +4117,7 @@
         "top_score": 0.7199145555496216,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.1407426999649033
+        "time_s": 1.1211856000008993
       },
       {
         "id": "CS_008",
@@ -4130,7 +4130,7 @@
         "top_score": 0.47443079948425293,
         "n_chunks": 4,
         "n_usable": 2,
-        "time_s": 1.001045199984219
+        "time_s": 0.9527752000140026
       },
       {
         "id": "CS_009",
@@ -4143,7 +4143,7 @@
         "top_score": 0.6134439706802368,
         "n_chunks": 4,
         "n_usable": 0,
-        "time_s": 1.0323764000204392
+        "time_s": 0.8925116999889724
       },
       {
         "id": "CS_010",
@@ -4156,7 +4156,7 @@
         "top_score": 0.6652489304542542,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 0.9759227000176907
+        "time_s": 0.9099848999758251
       },
       {
         "id": "CS_011",
@@ -4169,7 +4169,7 @@
         "top_score": 0.7623798847198486,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9836122000124305
+        "time_s": 0.8697063999716192
       },
       {
         "id": "CS_012",
@@ -4182,7 +4182,7 @@
         "top_score": 0.5984996557235718,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.11197979998542
+        "time_s": 1.0019363000174053
       },
       {
         "id": "CS_013",
@@ -4195,7 +4195,7 @@
         "top_score": 0.6086331605911255,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.1136445999727584
+        "time_s": 1.0260382000124082
       },
       {
         "id": "CS_014",
@@ -4208,7 +4208,7 @@
         "top_score": 0.7577490210533142,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9673518000054173
+        "time_s": 0.8871734999702312
       },
       {
         "id": "CS_015",
@@ -4221,7 +4221,7 @@
         "top_score": 0.6036980748176575,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.3784898999729194
+        "time_s": 1.0592861999757588
       },
       {
         "id": "CS_016",
@@ -4234,7 +4234,7 @@
         "top_score": 0.4932957887649536,
         "n_chunks": 1,
         "n_usable": 0,
-        "time_s": 1.1385264999698848
+        "time_s": 1.0246586999855936
       },
       {
         "id": "CS_017",
@@ -4247,7 +4247,7 @@
         "top_score": 0.48758044838905334,
         "n_chunks": 1,
         "n_usable": 0,
-        "time_s": 1.272080399969127
+        "time_s": 1.1522144000045955
       },
       {
         "id": "CS_018",
@@ -4260,7 +4260,7 @@
         "top_score": 0.7846680879592896,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.95823129999917
+        "time_s": 0.8660039000096731
       },
       {
         "id": "CS_019",
@@ -4273,7 +4273,7 @@
         "top_score": 0.6829555034637451,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.0743504000129178
+        "time_s": 0.8427858999930322
       },
       {
         "id": "CS_020",
@@ -4286,7 +4286,7 @@
         "top_score": 0.6971120834350586,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.995695199992042
+        "time_s": 0.9035249999724329
       },
       {
         "id": "CS_021",
@@ -4299,7 +4299,7 @@
         "top_score": 0.7578337788581848,
         "n_chunks": 4,
         "n_usable": 0,
-        "time_s": 1.143024199991487
+        "time_s": 1.0363842999795452
       },
       {
         "id": "CS_022",
@@ -4312,7 +4312,7 @@
         "top_score": 0.5990285873413086,
         "n_chunks": 4,
         "n_usable": 1,
-        "time_s": 1.1759251999901608
+        "time_s": 1.07383370003663
       },
       {
         "id": "CS_023",
@@ -4325,7 +4325,7 @@
         "top_score": 0.666103720664978,
         "n_chunks": 4,
         "n_usable": 2,
-        "time_s": 1.1012353000114672
+        "time_s": 0.9955844999640249
       },
       {
         "id": "CS_024",
@@ -4338,7 +4338,7 @@
         "top_score": 0.5195256471633911,
         "n_chunks": 4,
         "n_usable": 2,
-        "time_s": 1.4849405999993905
+        "time_s": 1.494446499971673
       },
       {
         "id": "CS_025",
@@ -4351,7 +4351,7 @@
         "top_score": 0.49332141876220703,
         "n_chunks": 3,
         "n_usable": 0,
-        "time_s": 1.1711366000236012
+        "time_s": 1.1970089999958873
       },
       {
         "id": "CS_026",
@@ -4360,11 +4360,11 @@
         "question": "What is the difference between a hard drive and a USB flash drive?",
         "hit": true,
         "miss_reason": null,
-        "top_title": "Computer",
-        "top_score": 0.5675166845321655,
+        "top_title": "USB flash drive",
+        "top_score": 0.6607159376144409,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.2875800000037998
+        "time_s": 1.330551299965009
       },
       {
         "id": "CS_027",
@@ -4377,7 +4377,7 @@
         "top_score": 0.3398103713989258,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.361966600001324
+        "time_s": 1.3679151000105776
       },
       {
         "id": "CS_028",
@@ -4390,7 +4390,7 @@
         "top_score": 0.6200367212295532,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.372833300032653
+        "time_s": 1.3814436999964528
       },
       {
         "id": "CS_029",
@@ -4403,7 +4403,7 @@
         "top_score": 0.6191357374191284,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.2451346999732777
+        "time_s": 1.1921311999903992
       },
       {
         "id": "CS_030",
@@ -4416,7 +4416,7 @@
         "top_score": 0.6048870086669922,
         "n_chunks": 3,
         "n_usable": 2,
-        "time_s": 1.015933499962557
+        "time_s": 1.0216493000043556
       },
       {
         "id": "CS_031",
@@ -4429,7 +4429,7 @@
         "top_score": 0.6615183353424072,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.1246575000113808
+        "time_s": 1.1003799000172876
       },
       {
         "id": "CS_032",
@@ -4442,7 +4442,7 @@
         "top_score": 0.7312731742858887,
         "n_chunks": 2,
         "n_usable": 2,
-        "time_s": 1.0729199000052176
+        "time_s": 1.0303307000431232
       },
       {
         "id": "CS_033",
@@ -4455,7 +4455,7 @@
         "top_score": 0.5436801910400391,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.2566112999920733
+        "time_s": 1.2312573000090197
       },
       {
         "id": "CS_034",
@@ -4468,7 +4468,7 @@
         "top_score": 0.5335767269134521,
         "n_chunks": 1,
         "n_usable": 1,
-        "time_s": 1.296667399990838
+        "time_s": 1.2867675000452437
       },
       {
         "id": "CS_035",
@@ -4481,7 +4481,7 @@
         "top_score": 0.48621633648872375,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.2225841999752447
+        "time_s": 1.1355331999948248
       },
       {
         "id": "CS_036",
@@ -4494,7 +4494,7 @@
         "top_score": 0.6062861680984497,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.2584607999888249
+        "time_s": 1.2103332999977283
       },
       {
         "id": "CS_037",
@@ -4507,7 +4507,7 @@
         "top_score": 0.4767550528049469,
         "n_chunks": 1,
         "n_usable": 0,
-        "time_s": 1.3077831999980845
+        "time_s": 1.2837828999618068
       },
       {
         "id": "CS_038",
@@ -4520,7 +4520,7 @@
         "top_score": 0.5469692945480347,
         "n_chunks": 2,
         "n_usable": 1,
-        "time_s": 1.289739100029692
+        "time_s": 1.2648900999920443
       },
       {
         "id": "CS_039",
@@ -4533,7 +4533,7 @@
         "top_score": 0.47268396615982056,
         "n_chunks": 4,
         "n_usable": 1,
-        "time_s": 1.2653816000092775
+        "time_s": 1.0588844000012614
       },
       {
         "id": "CS_040",
@@ -4546,7 +4546,7 @@
         "top_score": 0.6239725947380066,
         "n_chunks": 4,
         "n_usable": 0,
-        "time_s": 2.012529999949038
+        "time_s": 1.7124216000083834
       },
       {
         "id": "CS_041",
@@ -4559,7 +4559,7 @@
         "top_score": 0.39028552174568176,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 2.189642900018953
+        "time_s": 1.8359836000017822
       },
       {
         "id": "CS_042",
@@ -4572,7 +4572,7 @@
         "top_score": 0.4158993363380432,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 2.371454900014214
+        "time_s": 2.1656306000077166
       },
       {
         "id": "CS_043",
@@ -4585,7 +4585,7 @@
         "top_score": 0.44984450936317444,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.7350122000207193
+        "time_s": 1.7259876999887638
       },
       {
         "id": "CS_044",
@@ -4598,7 +4598,7 @@
         "top_score": 0.4534406065940857,
         "n_chunks": 2,
         "n_usable": 1,
-        "time_s": 2.0192922000424005
+        "time_s": 1.9971577000105754
       },
       {
         "id": "CS_045",
@@ -4611,7 +4611,7 @@
         "top_score": 0.47547316551208496,
         "n_chunks": 1,
         "n_usable": 1,
-        "time_s": 1.5681684000301175
+        "time_s": 1.5801394999725744
       },
       {
         "id": "CS_046",
@@ -4620,11 +4620,11 @@
         "question": "A child saves a school project on a USB flash drive. Why might it be helpful to keep another copy somewhere safe?",
         "hit": true,
         "miss_reason": null,
-        "top_title": "Computer data storage",
-        "top_score": 0.4620110094547272,
-        "n_chunks": 2,
-        "n_usable": 1,
-        "time_s": 1.5739774000248872
+        "top_title": "USB flash drive",
+        "top_score": 0.5877497792243958,
+        "n_chunks": 4,
+        "n_usable": 4,
+        "time_s": 1.6632275000447407
       },
       {
         "id": "CS_047",
@@ -4637,7 +4637,7 @@
         "top_score": 0.43076780438423157,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.72042180004064
+        "time_s": 1.7873754000174813
       },
       {
         "id": "CS_048",
@@ -4650,7 +4650,7 @@
         "top_score": 0.4023512005805969,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 2.0934421999845654
+        "time_s": 2.136335199989844
       },
       {
         "id": "CS_049",
@@ -4663,7 +4663,7 @@
         "top_score": 0.44810253381729126,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.8221531000453979
+        "time_s": 1.6662101999972947
       },
       {
         "id": "CS_050",
@@ -4676,7 +4676,7 @@
         "top_score": 0.5793794989585876,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.725881400052458
+        "time_s": 1.5747513000387698
       },
       {
         "id": "ENG_001",
@@ -4685,11 +4685,11 @@
         "question": "What is a noun?",
         "hit": true,
         "miss_reason": null,
-        "top_title": "Grammar",
-        "top_score": 0.7469356060028076,
+        "top_title": "English grammar",
+        "top_score": 0.7703098058700562,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9818248000228778
+        "time_s": 0.8728998999577016
       },
       {
         "id": "ENG_002",
@@ -4701,8 +4701,8 @@
         "top_title": "Verb",
         "top_score": 0.5310462713241577,
         "n_chunks": 4,
-        "n_usable": 3,
-        "time_s": 1.3088759999955073
+        "n_usable": 4,
+        "time_s": 1.1869136999594048
       },
       {
         "id": "ENG_003",
@@ -4715,7 +4715,7 @@
         "top_score": 0.6447238922119141,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9523127000429668
+        "time_s": 0.8711566000129096
       },
       {
         "id": "ENG_004",
@@ -4728,7 +4728,7 @@
         "top_score": 0.4335189461708069,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.3370792000205256
+        "time_s": 1.181972999998834
       },
       {
         "id": "ENG_005",
@@ -4741,7 +4741,7 @@
         "top_score": 0.7847421765327454,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9416140999528579
+        "time_s": 0.8753067000070587
       },
       {
         "id": "ENG_006",
@@ -4754,7 +4754,7 @@
         "top_score": 0.4467960596084595,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.2335633999900892
+        "time_s": 1.1275200999807566
       },
       {
         "id": "ENG_007",
@@ -4763,11 +4763,11 @@
         "question": "What is an adverb?",
         "hit": true,
         "miss_reason": null,
-        "top_title": "Adverb",
-        "top_score": 0.7637053728103638,
+        "top_title": "English grammar",
+        "top_score": 0.804425835609436,
         "n_chunks": 4,
-        "n_usable": 3,
-        "time_s": 0.9948755000368692
+        "n_usable": 4,
+        "time_s": 0.9863758999854326
       },
       {
         "id": "ENG_008",
@@ -4778,9 +4778,9 @@
         "miss_reason": null,
         "top_title": "Adverb",
         "top_score": 0.48495805263519287,
-        "n_chunks": 2,
-        "n_usable": 2,
-        "time_s": 1.2252545999945141
+        "n_chunks": 3,
+        "n_usable": 3,
+        "time_s": 1.2883794999797828
       },
       {
         "id": "ENG_009",
@@ -4793,7 +4793,7 @@
         "top_score": 0.7757090330123901,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9881110999849625
+        "time_s": 0.9874201000202447
       },
       {
         "id": "ENG_010",
@@ -4805,8 +4805,8 @@
         "top_title": "Pronoun",
         "top_score": 0.5466976761817932,
         "n_chunks": 4,
-        "n_usable": 3,
-        "time_s": 1.246108399995137
+        "n_usable": 4,
+        "time_s": 1.2272110999911092
       },
       {
         "id": "ENG_011",
@@ -4819,7 +4819,7 @@
         "top_score": 0.7206458449363708,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.1340470000286587
+        "time_s": 1.1212481000111438
       },
       {
         "id": "ENG_012",
@@ -4832,7 +4832,7 @@
         "top_score": 0.4990442395210266,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.0693566999980249
+        "time_s": 1.050066300027538
       },
       {
         "id": "ENG_013",
@@ -4845,7 +4845,7 @@
         "top_score": 0.646093487739563,
         "n_chunks": 4,
         "n_usable": 2,
-        "time_s": 1.0680547000374645
+        "time_s": 1.0933250999660231
       },
       {
         "id": "ENG_014",
@@ -4858,7 +4858,7 @@
         "top_score": 0.7059630155563354,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9646467000129633
+        "time_s": 0.9531675999751315
       },
       {
         "id": "ENG_015",
@@ -4871,7 +4871,7 @@
         "top_score": 0.5752062797546387,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.3964477999834344
+        "time_s": 1.5559764000354335
       },
       {
         "id": "ENG_016",
@@ -4884,7 +4884,7 @@
         "top_score": 0.5887082815170288,
         "n_chunks": 4,
         "n_usable": 2,
-        "time_s": 1.4176462999894284
+        "time_s": 1.2267714000190608
       },
       {
         "id": "ENG_017",
@@ -4897,7 +4897,7 @@
         "top_score": 0.5975920557975769,
         "n_chunks": 4,
         "n_usable": 1,
-        "time_s": 1.5436297999694943
+        "time_s": 1.2285104999900796
       },
       {
         "id": "ENG_018",
@@ -4910,7 +4910,7 @@
         "top_score": 0.41825491189956665,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.4676845999783836
+        "time_s": 1.4147951999912038
       },
       {
         "id": "ENG_019",
@@ -4923,7 +4923,7 @@
         "top_score": 0.3731260895729065,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.3610454000299796
+        "time_s": 1.2521971999667585
       },
       {
         "id": "ENG_020",
@@ -4936,7 +4936,7 @@
         "top_score": 0.36374759674072266,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.6899655999732204
+        "time_s": 1.3264737999998033
       },
       {
         "id": "ENG_021",
@@ -4949,7 +4949,7 @@
         "top_score": 0.5283036231994629,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.4614630999858491
+        "time_s": 1.326396599994041
       },
       {
         "id": "ENG_022",
@@ -4962,7 +4962,7 @@
         "top_score": 0.7054238319396973,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.4674572999938391
+        "time_s": 1.354799999971874
       },
       {
         "id": "ENG_023",
@@ -4975,7 +4975,7 @@
         "top_score": 0.32830551266670227,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.2946528000175022
+        "time_s": 1.1593256000196561
       },
       {
         "id": "ENG_024",
@@ -4988,7 +4988,7 @@
         "top_score": 0.4541811943054199,
         "n_chunks": 1,
         "n_usable": 1,
-        "time_s": 1.473594899987802
+        "time_s": 1.3405478000058793
       },
       {
         "id": "ENG_025",
@@ -5001,7 +5001,7 @@
         "top_score": 0.47804200649261475,
         "n_chunks": 3,
         "n_usable": 1,
-        "time_s": 1.420205700036604
+        "time_s": 1.383295800013002
       },
       {
         "id": "ENG_026",
@@ -5014,7 +5014,7 @@
         "top_score": 0.5334491729736328,
         "n_chunks": 2,
         "n_usable": 2,
-        "time_s": 1.4816663000383414
+        "time_s": 1.6031608000048436
       },
       {
         "id": "ENG_027",
@@ -5026,8 +5026,8 @@
         "top_title": "Adverb",
         "top_score": 0.6214630603790283,
         "n_chunks": 4,
-        "n_usable": 3,
-        "time_s": 1.3064535000012256
+        "n_usable": 4,
+        "time_s": 1.3151716999709606
       },
       {
         "id": "ENG_028",
@@ -5038,9 +5038,9 @@
         "miss_reason": null,
         "top_title": "Adverb",
         "top_score": 0.520710825920105,
-        "n_chunks": 3,
-        "n_usable": 2,
-        "time_s": 1.460235400008969
+        "n_chunks": 4,
+        "n_usable": 3,
+        "time_s": 1.470107100030873
       },
       {
         "id": "ENG_029",
@@ -5051,9 +5051,9 @@
         "miss_reason": null,
         "top_title": "Pronoun",
         "top_score": 0.49834948778152466,
-        "n_chunks": 3,
-        "n_usable": 3,
-        "time_s": 1.4951599999913014
+        "n_chunks": 4,
+        "n_usable": 4,
+        "time_s": 1.4969070000224747
       },
       {
         "id": "ENG_030",
@@ -5066,7 +5066,7 @@
         "top_score": 0.48613524436950684,
         "n_chunks": 2,
         "n_usable": 2,
-        "time_s": 1.4695120999822393
+        "time_s": 1.4909031999995932
       },
       {
         "id": "ENG_031",
@@ -5079,7 +5079,7 @@
         "top_score": 0.49866726994514465,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.270087200042326
+        "time_s": 1.3066805999842472
       },
       {
         "id": "ENG_032",
@@ -5092,7 +5092,7 @@
         "top_score": 0.4740544557571411,
         "n_chunks": 1,
         "n_usable": 1,
-        "time_s": 1.5231789999525063
+        "time_s": 1.515627900022082
       },
       {
         "id": "ENG_033",
@@ -5105,7 +5105,7 @@
         "top_score": 0.4321538805961609,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.4615733999526128
+        "time_s": 1.4717954999650829
       },
       {
         "id": "ENG_034",
@@ -5118,7 +5118,7 @@
         "top_score": 0.5065869092941284,
         "n_chunks": 2,
         "n_usable": 0,
-        "time_s": 1.1065719000180252
+        "time_s": 1.096493199991528
       },
       {
         "id": "ENG_035",
@@ -5131,7 +5131,7 @@
         "top_score": 0.3546152114868164,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.1963037999812514
+        "time_s": 1.1899450999917462
       },
       {
         "id": "ENG_036",
@@ -5140,11 +5140,11 @@
         "question": "Rewrite this sentence with correct capitalization and punctuation: my brother lives in karachi",
         "hit": false,
         "miss_reason": "below 0.45",
-        "top_title": "Punctuation",
-        "top_score": 0.288129985332489,
+        "top_title": "Wikijunior:Languages/Urdu",
+        "top_score": 0.30137473344802856,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.3620600000140257
+        "time_s": 1.2567204000079073
       },
       {
         "id": "ENG_037",
@@ -5157,7 +5157,7 @@
         "top_score": 0.4393244683742523,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.559094499971252
+        "time_s": 1.220928399998229
       },
       {
         "id": "ENG_038",
@@ -5170,7 +5170,7 @@
         "top_score": 0.4329182505607605,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 2.4560010000132024
+        "time_s": 2.2529239999712445
       },
       {
         "id": "ENG_039",
@@ -5183,7 +5183,7 @@
         "top_score": null,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.9991961999912746
+        "time_s": 1.7900572000071406
       },
       {
         "id": "ENG_040",
@@ -5196,7 +5196,7 @@
         "top_score": 0.3987520933151245,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.4701485999976285
+        "time_s": 1.3499798999982886
       },
       {
         "id": "ENG_041",
@@ -5209,7 +5209,7 @@
         "top_score": 0.47343844175338745,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.4622732999850996
+        "time_s": 1.4373926999978721
       },
       {
         "id": "ENG_042",
@@ -5222,7 +5222,7 @@
         "top_score": 0.4859621226787567,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.489466300001368
+        "time_s": 1.4556466999929398
       },
       {
         "id": "ENG_043",
@@ -5235,7 +5235,7 @@
         "top_score": 0.5046319961547852,
         "n_chunks": 1,
         "n_usable": 1,
-        "time_s": 1.511554199969396
+        "time_s": 1.48961310001323
       },
       {
         "id": "ENG_044",
@@ -5244,11 +5244,11 @@
         "question": "Identify both adverbs and explain what each describes: The very happy child danced gracefully.",
         "hit": true,
         "miss_reason": null,
-        "top_title": "Adverb",
-        "top_score": 0.5714645385742188,
+        "top_title": "English grammar",
+        "top_score": 0.6762176752090454,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.4153155000531115
+        "time_s": 1.3904200000106357
       },
       {
         "id": "ENG_045",
@@ -5261,7 +5261,7 @@
         "top_score": 0.47796371579170227,
         "n_chunks": 3,
         "n_usable": 3,
-        "time_s": 1.5847288999939337
+        "time_s": 1.547564800013788
       },
       {
         "id": "ENG_046",
@@ -5274,7 +5274,7 @@
         "top_score": 0.4048043489456177,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.5830249999999069
+        "time_s": 1.5484482000465505
       },
       {
         "id": "ENG_047",
@@ -5287,7 +5287,7 @@
         "top_score": 0.3836734890937805,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.493097200000193
+        "time_s": 1.4767111000255682
       },
       {
         "id": "ENG_048",
@@ -5300,7 +5300,7 @@
         "top_score": 0.37599897384643555,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.7579797999933362
+        "time_s": 1.6372047999757342
       },
       {
         "id": "ENG_049",
@@ -5313,7 +5313,7 @@
         "top_score": null,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 3.0264603999676183
+        "time_s": 2.840244100021664
       },
       {
         "id": "ENG_050",
@@ -5326,7 +5326,7 @@
         "top_score": 0.4292444586753845,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.7034751999890432
+        "time_s": 1.5551443999866024
       },
       {
         "id": "GEO_001",
@@ -5339,7 +5339,7 @@
         "top_score": 0.6156785488128662,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.2497902999748476
+        "time_s": 1.1062990999780595
       },
       {
         "id": "GEO_002",
@@ -5352,7 +5352,7 @@
         "top_score": 0.7245306372642517,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.0499817000236362
+        "time_s": 0.9661171000334434
       },
       {
         "id": "GEO_003",
@@ -5365,7 +5365,7 @@
         "top_score": 0.6741036176681519,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.1124868000042625
+        "time_s": 1.0012449999921955
       },
       {
         "id": "GEO_004",
@@ -5378,7 +5378,7 @@
         "top_score": 0.533913791179657,
         "n_chunks": 4,
         "n_usable": 1,
-        "time_s": 1.0947659999947064
+        "time_s": 1.0384540000231937
       },
       {
         "id": "GEO_005",
@@ -5391,7 +5391,7 @@
         "top_score": 0.6514710783958435,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.1154296000022441
+        "time_s": 1.0889896000153385
       },
       {
         "id": "GEO_006",
@@ -5404,7 +5404,7 @@
         "top_score": 0.6291859149932861,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.098362599965185
+        "time_s": 1.087309600028675
       },
       {
         "id": "GEO_007",
@@ -5417,7 +5417,7 @@
         "top_score": 0.6633275151252747,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.374683299975004
+        "time_s": 1.3625390999950469
       },
       {
         "id": "GEO_008",
@@ -5430,7 +5430,7 @@
         "top_score": 0.709642231464386,
         "n_chunks": 4,
         "n_usable": 2,
-        "time_s": 1.0625216999906115
+        "time_s": 1.048106700007338
       },
       {
         "id": "GEO_009",
@@ -5443,7 +5443,7 @@
         "top_score": 0.7037469744682312,
         "n_chunks": 4,
         "n_usable": 1,
-        "time_s": 1.0736439999891445
+        "time_s": 1.0550002999952994
       },
       {
         "id": "GEO_010",
@@ -5456,7 +5456,7 @@
         "top_score": 0.7300803661346436,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9357519000186585
+        "time_s": 0.935563999984879
       },
       {
         "id": "GEO_011",
@@ -5469,7 +5469,7 @@
         "top_score": 0.7282708287239075,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9691299000405706
+        "time_s": 0.9423621000023559
       },
       {
         "id": "GEO_012",
@@ -5482,7 +5482,7 @@
         "top_score": 0.5853926539421082,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.3304420000058599
+        "time_s": 1.2823424999951385
       },
       {
         "id": "GEO_013",
@@ -5495,7 +5495,7 @@
         "top_score": 0.7407765984535217,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9115730000194162
+        "time_s": 0.9067761999904178
       },
       {
         "id": "GEO_014",
@@ -5508,20 +5508,20 @@
         "top_score": 0.5305271148681641,
         "n_chunks": 1,
         "n_usable": 0,
-        "time_s": 1.0059807000216097
+        "time_s": 1.010601999994833
       },
       {
         "id": "GEO_015",
         "subject": "Geography",
         "topic": "Landforms",
         "question": "What is a valley?",
-        "hit": false,
-        "miss_reason": "below 0.45",
-        "top_title": "River",
-        "top_score": 0.44488656520843506,
-        "n_chunks": 0,
-        "n_usable": 0,
-        "time_s": 0.9629570000106469
+        "hit": true,
+        "miss_reason": null,
+        "top_title": "Valley",
+        "top_score": 0.7858694791793823,
+        "n_chunks": 4,
+        "n_usable": 1,
+        "time_s": 0.939730700047221
       },
       {
         "id": "GEO_016",
@@ -5534,7 +5534,7 @@
         "top_score": 0.7383012771606445,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9672962000477128
+        "time_s": 1.0808354000328109
       },
       {
         "id": "GEO_017",
@@ -5547,7 +5547,7 @@
         "top_score": 0.47189122438430786,
         "n_chunks": 3,
         "n_usable": 3,
-        "time_s": 1.2119669999810867
+        "time_s": 1.2642853999859653
       },
       {
         "id": "GEO_018",
@@ -5560,7 +5560,7 @@
         "top_score": 0.727222204208374,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.2954164000111632
+        "time_s": 1.0721906999824569
       },
       {
         "id": "GEO_019",
@@ -5573,7 +5573,7 @@
         "top_score": 0.5932191014289856,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.350272000010591
+        "time_s": 1.124039999966044
       },
       {
         "id": "GEO_020",
@@ -5586,7 +5586,7 @@
         "top_score": 0.6533486843109131,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.2398955000098795
+        "time_s": 1.1678765999968164
       },
       {
         "id": "GEO_021",
@@ -5599,7 +5599,7 @@
         "top_score": 0.6606745719909668,
         "n_chunks": 4,
         "n_usable": 2,
-        "time_s": 1.245730700029526
+        "time_s": 1.1192160000209697
       },
       {
         "id": "GEO_022",
@@ -5612,7 +5612,7 @@
         "top_score": 0.5841797590255737,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.1808618000359274
+        "time_s": 1.0768212999682873
       },
       {
         "id": "GEO_023",
@@ -5625,7 +5625,7 @@
         "top_score": 0.5441872477531433,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.1417476999922656
+        "time_s": 1.0598979000351392
       },
       {
         "id": "GEO_024",
@@ -5638,7 +5638,7 @@
         "top_score": 0.45659735798835754,
         "n_chunks": 2,
         "n_usable": 2,
-        "time_s": 1.4972060999716632
+        "time_s": 1.1989235999644734
       },
       {
         "id": "GEO_025",
@@ -5651,7 +5651,7 @@
         "top_score": 0.6145309209823608,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.210304600012023
+        "time_s": 1.1009659999981523
       },
       {
         "id": "GEO_026",
@@ -5664,7 +5664,7 @@
         "top_score": 0.7100652456283569,
         "n_chunks": 4,
         "n_usable": 2,
-        "time_s": 1.0498650000081398
+        "time_s": 0.968771799991373
       },
       {
         "id": "GEO_027",
@@ -5677,7 +5677,7 @@
         "top_score": 0.5640295743942261,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.0464462999952957
+        "time_s": 0.970685800013598
       },
       {
         "id": "GEO_028",
@@ -5690,7 +5690,7 @@
         "top_score": 0.6885257363319397,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.297232500044629
+        "time_s": 1.2005964000127278
       },
       {
         "id": "GEO_029",
@@ -5703,7 +5703,7 @@
         "top_score": 0.6985461711883545,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.340518200013321
+        "time_s": 1.2181124999769963
       },
       {
         "id": "GEO_030",
@@ -5716,7 +5716,7 @@
         "top_score": 0.7282419800758362,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.2824783000396565
+        "time_s": 1.1664613000466488
       },
       {
         "id": "GEO_031",
@@ -5729,7 +5729,7 @@
         "top_score": 0.633312463760376,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.2543063000193797
+        "time_s": 1.1449633999727666
       },
       {
         "id": "GEO_032",
@@ -5742,7 +5742,7 @@
         "top_score": 0.6321170926094055,
         "n_chunks": 4,
         "n_usable": 2,
-        "time_s": 1.378511199960485
+        "time_s": 1.3604861000203528
       },
       {
         "id": "GEO_033",
@@ -5755,7 +5755,7 @@
         "top_score": 0.4670276641845703,
         "n_chunks": 1,
         "n_usable": 1,
-        "time_s": 1.1893634999869391
+        "time_s": 1.2122255000285804
       },
       {
         "id": "GEO_034",
@@ -5764,11 +5764,11 @@
         "question": "How is a plateau different from a plain?",
         "hit": false,
         "miss_reason": "failed keyword check",
-        "top_title": "Wikijunior:North America/United States/Washington",
-        "top_score": 0.4772685170173645,
+        "top_title": "Plateau",
+        "top_score": 0.6942498087882996,
         "n_chunks": 4,
         "n_usable": 0,
-        "time_s": 1.1027525000390597
+        "time_s": 1.1668237000121735
       },
       {
         "id": "GEO_035",
@@ -5781,7 +5781,7 @@
         "top_score": 0.4802634119987488,
         "n_chunks": 2,
         "n_usable": 0,
-        "time_s": 0.9549958000425249
+        "time_s": 1.062421099981293
       },
       {
         "id": "GEO_036",
@@ -5794,7 +5794,7 @@
         "top_score": 0.5441927909851074,
         "n_chunks": 3,
         "n_usable": 3,
-        "time_s": 1.1483688000007533
+        "time_s": 1.4257765000220388
       },
       {
         "id": "GEO_037",
@@ -5807,7 +5807,7 @@
         "top_score": 0.5482069849967957,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.1244587000110187
+        "time_s": 1.0989968000212684
       },
       {
         "id": "GEO_038",
@@ -5820,7 +5820,7 @@
         "top_score": 0.7368199825286865,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.2328677999903448
+        "time_s": 1.2245734999887645
       },
       {
         "id": "GEO_039",
@@ -5833,7 +5833,7 @@
         "top_score": 0.46948936581611633,
         "n_chunks": 2,
         "n_usable": 0,
-        "time_s": 1.0520164999761619
+        "time_s": 1.077840699988883
       },
       {
         "id": "GEO_040",
@@ -5846,7 +5846,7 @@
         "top_score": 0.5264929533004761,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.1667905999929644
+        "time_s": 1.1227116000372916
       },
       {
         "id": "GEO_041",
@@ -5859,7 +5859,7 @@
         "top_score": 0.7029978036880493,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.9325419999659061
+        "time_s": 1.7961359999608248
       },
       {
         "id": "GEO_042",
@@ -5872,7 +5872,7 @@
         "top_score": 0.5871151089668274,
         "n_chunks": 4,
         "n_usable": 2,
-        "time_s": 1.2241477000061423
+        "time_s": 1.327282499987632
       },
       {
         "id": "GEO_043",
@@ -5885,7 +5885,7 @@
         "top_score": 0.7213280200958252,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.406020599999465
+        "time_s": 1.2293830999988131
       },
       {
         "id": "GEO_044",
@@ -5894,11 +5894,11 @@
         "question": "Why is the weather often colder on top of a high mountain than in a nearby valley?",
         "hit": true,
         "miss_reason": null,
-        "top_title": "United States",
-        "top_score": 0.5296579599380493,
+        "top_title": "Valley",
+        "top_score": 0.59897780418396,
         "n_chunks": 4,
-        "n_usable": 2,
-        "time_s": 1.6341470999759622
+        "n_usable": 3,
+        "time_s": 1.374928000033833
       },
       {
         "id": "GEO_045",
@@ -5910,8 +5910,8 @@
         "top_title": "Climate",
         "top_score": 0.5977181792259216,
         "n_chunks": 4,
-        "n_usable": 3,
-        "time_s": 1.5083683999837376
+        "n_usable": 2,
+        "time_s": 1.397389399993699
       },
       {
         "id": "GEO_046",
@@ -5923,21 +5923,21 @@
         "top_title": "Climate",
         "top_score": 0.5718588829040527,
         "n_chunks": 4,
-        "n_usable": 2,
-        "time_s": 1.9047884999890812
+        "n_usable": 1,
+        "time_s": 1.6336486000218429
       },
       {
         "id": "GEO_047",
         "subject": "Geography",
         "topic": "Landforms",
         "question": "How can flowing rivers help create valleys over a very long time?",
-        "hit": false,
-        "miss_reason": "failed keyword check",
-        "top_title": "River",
-        "top_score": 0.5981895923614502,
+        "hit": true,
+        "miss_reason": null,
+        "top_title": "Valley",
+        "top_score": 0.6850923299789429,
         "n_chunks": 4,
-        "n_usable": 0,
-        "time_s": 2.351725600019563
+        "n_usable": 1,
+        "time_s": 1.1310009000007994
       },
       {
         "id": "GEO_048",
@@ -5950,7 +5950,7 @@
         "top_score": 0.369590163230896,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.785778500023298
+        "time_s": 1.5281529999920167
       },
       {
         "id": "GEO_049",
@@ -5963,7 +5963,7 @@
         "top_score": 0.6822566986083984,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.3164298000046983
+        "time_s": 1.1885899999761023
       },
       {
         "id": "GEO_050",
@@ -5976,7 +5976,7 @@
         "top_score": 0.46064719557762146,
         "n_chunks": 4,
         "n_usable": 1,
-        "time_s": 1.5638293999945745
+        "time_s": 1.375894299999345
       },
       {
         "id": "MAT_001",
@@ -5989,7 +5989,7 @@
         "top_score": 0.5830020308494568,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.1904324000352062
+        "time_s": 0.9655349000240676
       },
       {
         "id": "MAT_002",
@@ -6002,7 +6002,7 @@
         "top_score": 0.4972407817840576,
         "n_chunks": 2,
         "n_usable": 2,
-        "time_s": 1.195137699949555
+        "time_s": 0.9670706000179052
       },
       {
         "id": "MAT_003",
@@ -6015,7 +6015,7 @@
         "top_score": 0.5074740052223206,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.0963878000038676
+        "time_s": 0.9706044999766164
       },
       {
         "id": "MAT_004",
@@ -6028,7 +6028,7 @@
         "top_score": 0.5723429322242737,
         "n_chunks": 3,
         "n_usable": 2,
-        "time_s": 1.1238985000527464
+        "time_s": 1.0636900999816135
       },
       {
         "id": "MAT_005",
@@ -6041,7 +6041,7 @@
         "top_score": 0.44044023752212524,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.0532318000332452
+        "time_s": 1.0584819000214338
       },
       {
         "id": "MAT_006",
@@ -6054,7 +6054,7 @@
         "top_score": 0.45791518688201904,
         "n_chunks": 2,
         "n_usable": 2,
-        "time_s": 1.4499827999970876
+        "time_s": 1.4349572000210173
       },
       {
         "id": "MAT_007",
@@ -6067,7 +6067,7 @@
         "top_score": 0.37399446964263916,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.4531859999988228
+        "time_s": 1.4265001000021584
       },
       {
         "id": "MAT_008",
@@ -6080,20 +6080,20 @@
         "top_score": 0.41959893703460693,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.0446602000156417
+        "time_s": 1.1461371000041254
       },
       {
         "id": "MAT_009",
         "subject": "Mathematics",
         "topic": "Measurement",
         "question": "How many centimetres are there in 1 metre?",
-        "hit": false,
-        "miss_reason": "below 0.45",
-        "top_title": "Measurement",
-        "top_score": 0.35105079412460327,
-        "n_chunks": 0,
-        "n_usable": 0,
-        "time_s": 1.1925741000450216
+        "hit": true,
+        "miss_reason": null,
+        "top_title": "Metre",
+        "top_score": 0.6778727173805237,
+        "n_chunks": 4,
+        "n_usable": 2,
+        "time_s": 1.1507643000222743
       },
       {
         "id": "MAT_010",
@@ -6106,7 +6106,7 @@
         "top_score": 0.6097177267074585,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 1.4129979999852367
+        "time_s": 1.1903695000219159
       },
       {
         "id": "MAT_011",
@@ -6119,7 +6119,7 @@
         "top_score": 0.415023535490036,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.3792395999771543
+        "time_s": 1.1208543999819085
       },
       {
         "id": "MAT_012",
@@ -6132,7 +6132,7 @@
         "top_score": 0.5035366415977478,
         "n_chunks": 3,
         "n_usable": 3,
-        "time_s": 1.133172800007742
+        "time_s": 1.0892869000090286
       },
       {
         "id": "MAT_013",
@@ -6145,7 +6145,7 @@
         "top_score": 0.5959082841873169,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.0445524999522604
+        "time_s": 1.059228300000541
       },
       {
         "id": "MAT_014",
@@ -6158,7 +6158,7 @@
         "top_score": 0.5969725847244263,
         "n_chunks": 4,
         "n_usable": 0,
-        "time_s": 1.4897735000122339
+        "time_s": 1.3316940000513569
       },
       {
         "id": "MAT_015",
@@ -6171,7 +6171,7 @@
         "top_score": 0.4001206159591675,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.055443399993237
+        "time_s": 0.9674904000130482
       },
       {
         "id": "MAT_016",
@@ -6184,7 +6184,7 @@
         "top_score": null,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.090623099997174
+        "time_s": 1.0039010000182316
       },
       {
         "id": "MAT_017",
@@ -6197,7 +6197,7 @@
         "top_score": 0.5101450681686401,
         "n_chunks": 3,
         "n_usable": 2,
-        "time_s": 1.0864400999853387
+        "time_s": 0.9759195999940857
       },
       {
         "id": "MAT_018",
@@ -6210,7 +6210,7 @@
         "top_score": 0.5377519726753235,
         "n_chunks": 4,
         "n_usable": 0,
-        "time_s": 1.253039000032004
+        "time_s": 1.0940719000063837
       },
       {
         "id": "MAT_019",
@@ -6223,7 +6223,7 @@
         "top_score": 0.45699816942214966,
         "n_chunks": 1,
         "n_usable": 1,
-        "time_s": 1.2265358999720775
+        "time_s": 1.0695264000096358
       },
       {
         "id": "MAT_020",
@@ -6236,7 +6236,7 @@
         "top_score": 0.5145128965377808,
         "n_chunks": 3,
         "n_usable": 3,
-        "time_s": 1.3286874999757856
+        "time_s": 1.2263369000284001
       },
       {
         "id": "MAT_021",
@@ -6249,7 +6249,7 @@
         "top_score": 0.36814630031585693,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.6101361999753863
+        "time_s": 1.4896214000182226
       },
       {
         "id": "MAT_022",
@@ -6262,7 +6262,7 @@
         "top_score": 0.3676173686981201,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.470922700013034
+        "time_s": 1.3603871000232175
       },
       {
         "id": "MAT_023",
@@ -6275,7 +6275,7 @@
         "top_score": 0.32886719703674316,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.3624121000175364
+        "time_s": 1.3111615999951027
       },
       {
         "id": "MAT_024",
@@ -6288,7 +6288,7 @@
         "top_score": 0.45209163427352905,
         "n_chunks": 2,
         "n_usable": 1,
-        "time_s": 1.44521179998992
+        "time_s": 1.3493980999919586
       },
       {
         "id": "MAT_025",
@@ -6301,7 +6301,7 @@
         "top_score": 0.5274049043655396,
         "n_chunks": 4,
         "n_usable": 2,
-        "time_s": 1.2982060999493115
+        "time_s": 1.0961445000139065
       },
       {
         "id": "MAT_026",
@@ -6314,20 +6314,20 @@
         "top_score": 0.37150830030441284,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.382486600021366
+        "time_s": 1.2490671999985352
       },
       {
         "id": "MAT_027",
         "subject": "Mathematics",
         "topic": "Measurement",
         "question": "A ribbon is 2 metres long. How many centimetres long is the ribbon?",
-        "hit": false,
-        "miss_reason": "below 0.45",
-        "top_title": "Addition",
-        "top_score": 0.32602936029434204,
-        "n_chunks": 0,
-        "n_usable": 0,
-        "time_s": 1.6189001000020653
+        "hit": true,
+        "miss_reason": null,
+        "top_title": "Metre",
+        "top_score": 0.5271999835968018,
+        "n_chunks": 3,
+        "n_usable": 1,
+        "time_s": 1.2786515000043437
       },
       {
         "id": "MAT_028",
@@ -6340,7 +6340,7 @@
         "top_score": 0.3796321749687195,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.595917799975723
+        "time_s": 1.532264599984046
       },
       {
         "id": "MAT_029",
@@ -6353,7 +6353,7 @@
         "top_score": 0.542637825012207,
         "n_chunks": 4,
         "n_usable": 0,
-        "time_s": 1.2238839999772608
+        "time_s": 1.218799200025387
       },
       {
         "id": "MAT_030",
@@ -6366,7 +6366,7 @@
         "top_score": 0.501226544380188,
         "n_chunks": 2,
         "n_usable": 2,
-        "time_s": 1.5334015000262298
+        "time_s": 1.6143817999982275
       },
       {
         "id": "MAT_031",
@@ -6379,7 +6379,7 @@
         "top_score": 0.3808268904685974,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.7190721000079066
+        "time_s": 1.7388250000076368
       },
       {
         "id": "MAT_032",
@@ -6392,7 +6392,7 @@
         "top_score": 0.3233562707901001,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.4931476999772713
+        "time_s": 1.576536100008525
       },
       {
         "id": "MAT_033",
@@ -6405,7 +6405,7 @@
         "top_score": 0.34230175614356995,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.463140800013207
+        "time_s": 1.5847734999842942
       },
       {
         "id": "MAT_034",
@@ -6418,7 +6418,7 @@
         "top_score": 0.39141082763671875,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.4775000999798067
+        "time_s": 1.3707823000149801
       },
       {
         "id": "MAT_035",
@@ -6431,7 +6431,7 @@
         "top_score": 0.5539042949676514,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.3028868000255898
+        "time_s": 1.1928228000178933
       },
       {
         "id": "MAT_036",
@@ -6444,7 +6444,7 @@
         "top_score": 0.4038572311401367,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.3592316000140272
+        "time_s": 1.2313309999881312
       },
       {
         "id": "MAT_037",
@@ -6452,12 +6452,12 @@
         "topic": "Measurement",
         "question": "A bottle contains 750 millilitres of water. How many millilitres are needed to make 1 litre?",
         "hit": false,
-        "miss_reason": "below 0.45",
-        "top_title": "Measurement",
-        "top_score": 0.3143993020057678,
-        "n_chunks": 0,
-        "n_usable": 0,
-        "time_s": 1.6812742999754846
+        "miss_reason": "off-topic",
+        "top_title": "Litre",
+        "top_score": 0.5555515289306641,
+        "n_chunks": 3,
+        "n_usable": 1,
+        "time_s": 1.5170187000185251
       },
       {
         "id": "MAT_038",
@@ -6470,7 +6470,7 @@
         "top_score": 0.3622593879699707,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.3377586000133306
+        "time_s": 1.0925225000246428
       },
       {
         "id": "MAT_039",
@@ -6483,7 +6483,7 @@
         "top_score": 0.34673836827278137,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.9651625999831595
+        "time_s": 1.5892898999736644
       },
       {
         "id": "MAT_040",
@@ -6496,7 +6496,7 @@
         "top_score": 0.43712031841278076,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.7134399999631569
+        "time_s": 1.5173938000225462
       },
       {
         "id": "MAT_041",
@@ -6509,7 +6509,7 @@
         "top_score": 0.35539689660072327,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 2.0102773999678902
+        "time_s": 1.8393539999960922
       },
       {
         "id": "MAT_042",
@@ -6522,7 +6522,7 @@
         "top_score": 0.3783802390098572,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.8779094999772497
+        "time_s": 1.7523167000035755
       },
       {
         "id": "MAT_043",
@@ -6535,7 +6535,7 @@
         "top_score": 0.3753141164779663,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.754410800000187
+        "time_s": 1.5733112000161782
       },
       {
         "id": "MAT_044",
@@ -6548,7 +6548,7 @@
         "top_score": 0.5175604820251465,
         "n_chunks": 4,
         "n_usable": 2,
-        "time_s": 1.8067611000151373
+        "time_s": 1.6343281000154093
       },
       {
         "id": "MAT_045",
@@ -6561,20 +6561,20 @@
         "top_score": 0.4220461845397949,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.5094344000099227
+        "time_s": 1.3828652999945916
       },
       {
         "id": "MAT_046",
         "subject": "Mathematics",
         "topic": "Measurement",
         "question": "A journey is 3 kilometres and 450 metres long. How many metres is the journey altogether?",
-        "hit": false,
-        "miss_reason": "off-topic",
-        "top_title": "Addition",
-        "top_score": 0.45941656827926636,
-        "n_chunks": 1,
-        "n_usable": 1,
-        "time_s": 1.553569499985315
+        "hit": true,
+        "miss_reason": null,
+        "top_title": "Metre",
+        "top_score": 0.4850299060344696,
+        "n_chunks": 2,
+        "n_usable": 2,
+        "time_s": 1.3776293999981135
       },
       {
         "id": "MAT_047",
@@ -6587,7 +6587,7 @@
         "top_score": 0.43173035979270935,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 2.4384460999863222
+        "time_s": 2.1368354000151157
       },
       {
         "id": "MAT_048",
@@ -6600,7 +6600,7 @@
         "top_score": 0.35194796323776245,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.8891551000415348
+        "time_s": 1.6190571000333875
       },
       {
         "id": "MAT_049",
@@ -6613,7 +6613,7 @@
         "top_score": 0.4710211753845215,
         "n_chunks": 3,
         "n_usable": 2,
-        "time_s": 1.5954827000387013
+        "time_s": 1.437951800005976
       },
       {
         "id": "MAT_050",
@@ -6626,7 +6626,7 @@
         "top_score": 0.44613102078437805,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 2.027482900011819
+        "time_s": 1.6400498999864794
       },
       {
         "id": "SOC_001",
@@ -6639,7 +6639,7 @@
         "top_score": 0.6830787062644958,
         "n_chunks": 2,
         "n_usable": 2,
-        "time_s": 0.9395495999488048
+        "time_s": 0.8397622000193223
       },
       {
         "id": "SOC_002",
@@ -6652,7 +6652,7 @@
         "top_score": 0.5881614685058594,
         "n_chunks": 4,
         "n_usable": 0,
-        "time_s": 1.1743123999913223
+        "time_s": 1.0617496999911964
       },
       {
         "id": "SOC_003",
@@ -6665,7 +6665,7 @@
         "top_score": 0.43510857224464417,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 0.9986841000500135
+        "time_s": 0.9035138000035658
       },
       {
         "id": "SOC_004",
@@ -6678,7 +6678,7 @@
         "top_score": 0.6974188089370728,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9955658999970183
+        "time_s": 0.8347626999602653
       },
       {
         "id": "SOC_005",
@@ -6691,7 +6691,7 @@
         "top_score": 0.6580630540847778,
         "n_chunks": 1,
         "n_usable": 1,
-        "time_s": 0.9845910000149161
+        "time_s": 0.8805186999961734
       },
       {
         "id": "SOC_006",
@@ -6704,7 +6704,7 @@
         "top_score": 0.5225715041160583,
         "n_chunks": 4,
         "n_usable": 0,
-        "time_s": 1.2285138999577612
+        "time_s": 1.1147867999970913
       },
       {
         "id": "SOC_007",
@@ -6715,9 +6715,9 @@
         "miss_reason": null,
         "top_title": "Society",
         "top_score": 0.6697394251823425,
-        "n_chunks": 2,
-        "n_usable": 1,
-        "time_s": 0.9463943000300787
+        "n_chunks": 4,
+        "n_usable": 2,
+        "time_s": 0.9372985000372864
       },
       {
         "id": "SOC_008",
@@ -6728,9 +6728,9 @@
         "miss_reason": null,
         "top_title": "Community",
         "top_score": 0.6490195989608765,
-        "n_chunks": 2,
-        "n_usable": 1,
-        "time_s": 0.9460284999804571
+        "n_chunks": 4,
+        "n_usable": 3,
+        "time_s": 0.9368685000226833
       },
       {
         "id": "SOC_009",
@@ -6739,11 +6739,11 @@
         "question": "Name three people who help a community.",
         "hit": false,
         "miss_reason": "below 0.45",
-        "top_title": "Community",
-        "top_score": 0.3976108133792877,
+        "top_title": "Neighbourhood",
+        "top_score": 0.4335624873638153,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.0575962999719195
+        "time_s": 0.9685190999880433
       },
       {
         "id": "SOC_010",
@@ -6756,7 +6756,7 @@
         "top_score": 0.4934687614440918,
         "n_chunks": 1,
         "n_usable": 0,
-        "time_s": 1.049377099960111
+        "time_s": 0.9732984000002034
       },
       {
         "id": "SOC_011",
@@ -6769,7 +6769,7 @@
         "top_score": 0.7213966846466064,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9578634000499733
+        "time_s": 0.8405146999866702
       },
       {
         "id": "SOC_012",
@@ -6782,7 +6782,7 @@
         "top_score": 0.5033335089683533,
         "n_chunks": 4,
         "n_usable": 3,
-        "time_s": 0.9103500000201166
+        "time_s": 0.8390878000063822
       },
       {
         "id": "SOC_013",
@@ -6795,7 +6795,7 @@
         "top_score": 0.747169017791748,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 0.9760253999847919
+        "time_s": 0.8915005999733694
       },
       {
         "id": "SOC_014",
@@ -6808,7 +6808,7 @@
         "top_score": 0.5119534134864807,
         "n_chunks": 3,
         "n_usable": 3,
-        "time_s": 1.1110986999701709
+        "time_s": 1.00345020001987
       },
       {
         "id": "SOC_015",
@@ -6819,9 +6819,9 @@
         "miss_reason": "off-topic",
         "top_title": "Pakistan",
         "top_score": 0.49309298396110535,
-        "n_chunks": 2,
+        "n_chunks": 3,
         "n_usable": 1,
-        "time_s": 0.9541477000457235
+        "time_s": 0.8786296999896877
       },
       {
         "id": "SOC_016",
@@ -6834,7 +6834,7 @@
         "top_score": 0.4682121276855469,
         "n_chunks": 4,
         "n_usable": 1,
-        "time_s": 0.9735747999511659
+        "time_s": 0.9119657999835908
       },
       {
         "id": "SOC_017",
@@ -6847,7 +6847,7 @@
         "top_score": 0.5141754150390625,
         "n_chunks": 2,
         "n_usable": 1,
-        "time_s": 1.0931278999778442
+        "time_s": 1.0048867999576032
       },
       {
         "id": "SOC_018",
@@ -6858,9 +6858,9 @@
         "miss_reason": null,
         "top_title": "Population",
         "top_score": 0.6599809527397156,
-        "n_chunks": 2,
-        "n_usable": 2,
-        "time_s": 0.9410680999862961
+        "n_chunks": 4,
+        "n_usable": 3,
+        "time_s": 0.8696211999631487
       },
       {
         "id": "SOC_019",
@@ -6873,7 +6873,7 @@
         "top_score": 0.7382180690765381,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.0486305999802426
+        "time_s": 0.8690679999999702
       },
       {
         "id": "SOC_020",
@@ -6886,7 +6886,7 @@
         "top_score": 0.4477589428424835,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.1659173000371084
+        "time_s": 1.0342863000114448
       },
       {
         "id": "SOC_021",
@@ -6899,7 +6899,7 @@
         "top_score": 0.6512889862060547,
         "n_chunks": 1,
         "n_usable": 1,
-        "time_s": 1.3367042999598198
+        "time_s": 1.10686140001053
       },
       {
         "id": "SOC_022",
@@ -6912,7 +6912,7 @@
         "top_score": 0.5364294052124023,
         "n_chunks": 4,
         "n_usable": 0,
-        "time_s": 1.1902405999717303
+        "time_s": 1.0597390999901108
       },
       {
         "id": "SOC_023",
@@ -6925,7 +6925,7 @@
         "top_score": 0.49334752559661865,
         "n_chunks": 4,
         "n_usable": 2,
-        "time_s": 1.1725156999891624
+        "time_s": 1.0603494999813847
       },
       {
         "id": "SOC_024",
@@ -6938,7 +6938,7 @@
         "top_score": 0.5391436815261841,
         "n_chunks": 3,
         "n_usable": 3,
-        "time_s": 1.2540540000190958
+        "time_s": 1.152166899992153
       },
       {
         "id": "SOC_025",
@@ -6951,7 +6951,7 @@
         "top_score": 0.4716404676437378,
         "n_chunks": 1,
         "n_usable": 0,
-        "time_s": 1.149077300040517
+        "time_s": 1.0665889999945648
       },
       {
         "id": "SOC_026",
@@ -6964,20 +6964,20 @@
         "top_score": 0.4224248230457306,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.0126111999852583
+        "time_s": 0.9689698000438511
       },
       {
         "id": "SOC_027",
         "subject": "Social Science",
         "topic": "Communities",
         "question": "How can children help make their neighbourhood a better place?",
-        "hit": false,
-        "miss_reason": "below 0.45",
-        "top_title": "Wikijunior:Languages",
-        "top_score": 0.3981538414955139,
-        "n_chunks": 0,
-        "n_usable": 0,
-        "time_s": 1.1852824999950826
+        "hit": true,
+        "miss_reason": null,
+        "top_title": "Neighbourhood",
+        "top_score": 0.5037685036659241,
+        "n_chunks": 4,
+        "n_usable": 2,
+        "time_s": 1.0683337999507785
       },
       {
         "id": "SOC_028",
@@ -6986,11 +6986,11 @@
         "question": "What is the difference between a rural community and an urban community?",
         "hit": true,
         "miss_reason": null,
-        "top_title": "Community",
-        "top_score": 0.5343002676963806,
-        "n_chunks": 1,
-        "n_usable": 1,
-        "time_s": 1.2261902000172995
+        "top_title": "Neighbourhood",
+        "top_score": 0.5530659556388855,
+        "n_chunks": 4,
+        "n_usable": 3,
+        "time_s": 1.1231655000010505
       },
       {
         "id": "SOC_029",
@@ -7003,7 +7003,7 @@
         "top_score": 0.5504690408706665,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.0750593999982812
+        "time_s": 0.9625424999976531
       },
       {
         "id": "SOC_030",
@@ -7016,7 +7016,7 @@
         "top_score": 0.39482736587524414,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.2283567000413314
+        "time_s": 1.1222841999842785
       },
       {
         "id": "SOC_031",
@@ -7028,8 +7028,8 @@
         "top_title": "Government",
         "top_score": 0.5624232292175293,
         "n_chunks": 4,
-        "n_usable": 4,
-        "time_s": 1.2290546000003815
+        "n_usable": 3,
+        "time_s": 1.0640799999819137
       },
       {
         "id": "SOC_032",
@@ -7042,7 +7042,7 @@
         "top_score": 0.5640259385108948,
         "n_chunks": 4,
         "n_usable": 4,
-        "time_s": 1.3081315000308678
+        "time_s": 1.1292879999964498
       },
       {
         "id": "SOC_033",
@@ -7055,7 +7055,7 @@
         "top_score": 0.48889362812042236,
         "n_chunks": 2,
         "n_usable": 1,
-        "time_s": 1.157566100009717
+        "time_s": 1.1137436999706551
       },
       {
         "id": "SOC_034",
@@ -7068,7 +7068,7 @@
         "top_score": 0.5755335092544556,
         "n_chunks": 2,
         "n_usable": 1,
-        "time_s": 1.1269801000016741
+        "time_s": 1.1443559999461286
       },
       {
         "id": "SOC_035",
@@ -7081,7 +7081,7 @@
         "top_score": 0.5031700134277344,
         "n_chunks": 1,
         "n_usable": 1,
-        "time_s": 1.147282499994617
+        "time_s": 1.1050845999852754
       },
       {
         "id": "SOC_036",
@@ -7094,7 +7094,7 @@
         "top_score": 0.43235665559768677,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.1913306000060402
+        "time_s": 1.0643167999805883
       },
       {
         "id": "SOC_037",
@@ -7107,7 +7107,7 @@
         "top_score": 0.5250518918037415,
         "n_chunks": 3,
         "n_usable": 2,
-        "time_s": 1.2935483999899589
+        "time_s": 1.979955399991013
       },
       {
         "id": "SOC_038",
@@ -7116,11 +7116,11 @@
         "question": "Why do people move from one place to another?",
         "hit": false,
         "miss_reason": "failed keyword check",
-        "top_title": "Culture",
-        "top_score": 0.4911080598831177,
-        "n_chunks": 1,
+        "top_title": "Neighbourhood",
+        "top_score": 0.5266605615615845,
+        "n_chunks": 2,
         "n_usable": 0,
-        "time_s": 1.1403087999788113
+        "time_s": 1.260242799995467
       },
       {
         "id": "SOC_039",
@@ -7133,7 +7133,7 @@
         "top_score": 0.5487786531448364,
         "n_chunks": 2,
         "n_usable": 2,
-        "time_s": 1.4047221000073478
+        "time_s": 1.1403816000092775
       },
       {
         "id": "SOC_040",
@@ -7146,7 +7146,7 @@
         "top_score": 0.5060164928436279,
         "n_chunks": 2,
         "n_usable": 1,
-        "time_s": 1.2670172999496572
+        "time_s": 1.03136349999113
       },
       {
         "id": "SOC_041",
@@ -7159,7 +7159,7 @@
         "top_score": 0.5310531854629517,
         "n_chunks": 4,
         "n_usable": 0,
-        "time_s": 1.947550700046122
+        "time_s": 1.507549400033895
       },
       {
         "id": "SOC_042",
@@ -7172,7 +7172,7 @@
         "top_score": 0.49883997440338135,
         "n_chunks": 2,
         "n_usable": 0,
-        "time_s": 1.7652152000227943
+        "time_s": 1.423018699977547
       },
       {
         "id": "SOC_043",
@@ -7185,7 +7185,7 @@
         "top_score": 0.41015759110450745,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.6817055999999866
+        "time_s": 1.57322339998791
       },
       {
         "id": "SOC_044",
@@ -7198,7 +7198,7 @@
         "top_score": 0.49851784110069275,
         "n_chunks": 3,
         "n_usable": 3,
-        "time_s": 1.5322662999969907
+        "time_s": 1.3889937999774702
       },
       {
         "id": "SOC_045",
@@ -7211,7 +7211,7 @@
         "top_score": 0.3897109031677246,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.7094179000123404
+        "time_s": 1.569963799964171
       },
       {
         "id": "SOC_046",
@@ -7224,7 +7224,7 @@
         "top_score": 0.3761789798736572,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 2.216205600008834
+        "time_s": 1.9540333000477403
       },
       {
         "id": "SOC_047",
@@ -7237,7 +7237,7 @@
         "top_score": 0.5571343898773193,
         "n_chunks": 3,
         "n_usable": 2,
-        "time_s": 1.7117237000493333
+        "time_s": 1.5678841999615543
       },
       {
         "id": "SOC_048",
@@ -7246,11 +7246,11 @@
         "question": "A village has 500 people. Then 40 people move into the village and 15 people move away. What is the new population, and how did it change?",
         "hit": false,
         "miss_reason": "below 0.45",
-        "top_title": "Addition",
-        "top_score": 0.37445518374443054,
+        "top_title": "Town",
+        "top_score": 0.42629194259643555,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 2.076540100038983
+        "time_s": 1.9027962000109255
       },
       {
         "id": "SOC_049",
@@ -7259,11 +7259,11 @@
         "question": "A child in a classroom is not allowed to join a group activity because of a physical disability. Why is this unfair, and what could the teacher do?",
         "hit": false,
         "miss_reason": "below 0.45",
-        "top_title": "Wikijunior:World Religions/Atheism",
-        "top_score": 0.38287490606307983,
+        "top_title": "Civil rights",
+        "top_score": 0.39003074169158936,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.8347872999729589
+        "time_s": 1.6714971999754198
       },
       {
         "id": "SOC_050",
@@ -7276,7 +7276,7 @@
         "top_score": 0.39935657382011414,
         "n_chunks": 0,
         "n_usable": 0,
-        "time_s": 1.7766804000129923
+        "time_s": 1.5949339999933727
       }
     ]
   },
@@ -7333,5 +7333,54 @@
         ]
       }
     ]
+  },
+  "threshold_evidence": {
+    "on_topic_top": {
+      "n": 168,
+      "min": 0.32830551266670227,
+      "p25": 0.4882040321826935,
+      "median": 0.5811907649040222,
+      "p75": 0.6708304733037949,
+      "max": 0.804425835609436
+    },
+    "off_topic_top": {
+      "n": 79,
+      "min": 0.30137473344802856,
+      "p25": 0.4012359082698822,
+      "median": 0.48758044838905334,
+      "p75": 0.5590395331382751,
+      "max": 0.8233751058578491
+    },
+    "by_threshold": [
+      {
+        "min_score": 0.35,
+        "hits": 203,
+        "hit_rate": 0.812,
+        "off_topic_through": 5,
+        "n": 250
+      },
+      {
+        "min_score": 0.4,
+        "hits": 180,
+        "hit_rate": 0.72,
+        "off_topic_through": 4,
+        "n": 250
+      },
+      {
+        "min_score": 0.45,
+        "hits": 157,
+        "hit_rate": 0.628,
+        "off_topic_through": 5,
+        "n": 250
+      }
+    ],
+    "n_on_topic_top": 168,
+    "n_off_topic_top": 79
+  },
+  "prior_comparison": {
+    "question_hit_rate_prior": 0.604,
+    "question_hit_rate_now": 0.628,
+    "topic_hit_rate_prior": 0.983,
+    "topic_hit_rate_now": 0.9827586206896551
   }
 }

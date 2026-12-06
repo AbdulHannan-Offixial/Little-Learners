@@ -40,9 +40,14 @@ QUESTIONS_DIR = REPO_ROOT / "data" / "eval" / "questions"
 OUT_JSON = REPO_ROOT / "data" / "eval" / "results" / "retrieval_v1_vs_v2.json"
 OUT_MD = REPO_ROOT / "data" / "eval" / "results" / "retrieval_summary.md"
 OUT_DIAG = REPO_ROOT / "data" / "eval" / "results" / "retrieval_diagnosis.md"
+OUT_THRESHOLD = REPO_ROOT / "data" / "eval" / "results" / "threshold_evidence.md"
 
 OLD_INDEX = REPO_ROOT / "data" / "index"
 NEW_INDEX = REPO_ROOT / "data" / "index_v2"
+
+# Prior corrected question / topic hit rates (before data v2.1 fill).
+PRIOR_QUESTION_HIT_RATE = 0.604
+PRIOR_TOPIC_HIT_RATE = 0.983
 
 # Topics that scored 0% on the new index in the first eval run.
 WORST_TOPICS = [
@@ -868,6 +873,276 @@ def print_probes(probes: list[dict]) -> None:
                 print(f"        {h['snippet']}")
 
 
+def percentile(sorted_scores: list[float], p: float) -> float:
+    if not sorted_scores:
+        return float("nan")
+    if len(sorted_scores) == 1:
+        return sorted_scores[0]
+    rank = (p / 100.0) * (len(sorted_scores) - 1)
+    lo = int(rank)
+    hi = min(lo + 1, len(sorted_scores) - 1)
+    weight = rank - lo
+    return sorted_scores[lo] * (1.0 - weight) + sorted_scores[hi] * weight
+
+
+def score_stats(scores: list[float]) -> dict:
+    s = sorted(scores)
+    return {
+        "n": len(s),
+        "min": s[0] if s else None,
+        "p25": percentile(s, 25) if s else None,
+        "median": percentile(s, 50) if s else None,
+        "p75": percentile(s, 75) if s else None,
+        "max": s[-1] if s else None,
+    }
+
+
+def collect_threshold_evidence(
+    retriever: FaissRetriever,
+    questions: list[dict],
+    k: int,
+    thresholds: list[float] | None = None,
+) -> dict:
+    """
+    For Hannan: top-passage score distributions (on-topic vs off-topic) and
+    question-mode hit rates at several min_score cutoffs. Does not change
+    backend settings — only reports what those cutoffs would do.
+    """
+    if thresholds is None:
+        thresholds = [0.35, 0.40, 0.45]
+
+    saved = retriever.min_score
+    retriever.min_score = 0.0
+    on_topic_scores: list[float] = []
+    off_topic_scores: list[float] = []
+    # Per-question: best on-topic usable score, and whether any usable off-topic exists.
+    per_q: list[dict] = []
+
+    try:
+        for i, q in enumerate(questions, 1):
+            frontend = frontend_subject_for(q["subject"])
+            chunks = retriever.retrieve(q["question"], frontend, k)
+            topic_words = _topic_words(q["topic"])
+            if topic_words:
+                usable = [c for c in chunks if _chunk_is_relevant(c.text, topic_words)]
+            else:
+                usable = list(chunks)
+
+            on_topic = [c for c in usable if is_on_topic(c, q["topic"])]
+            off_topic = [c for c in usable if not is_on_topic(c, q["topic"])]
+
+            # Top passage among all subject-filtered hits (before keyword), for score dist.
+            if chunks:
+                top = chunks[0]
+                if is_on_topic(top, q["topic"]):
+                    on_topic_scores.append(float(top.score))
+                else:
+                    off_topic_scores.append(float(top.score))
+
+            best_on = max((float(c.score) for c in on_topic), default=None)
+            best_off = max((float(c.score) for c in off_topic), default=None)
+            per_q.append(
+                {
+                    "best_on_topic": best_on,
+                    "best_off_topic": best_off,
+                    "has_usable": bool(usable),
+                }
+            )
+            if i % 50 == 0 or i == 1:
+                print(f"  threshold probe {i}/{len(questions)}...", flush=True)
+    finally:
+        retriever.min_score = saved
+
+    by_threshold = []
+    n = len(per_q)
+    for thr in thresholds:
+        hits = sum(
+            1
+            for row in per_q
+            if row["best_on_topic"] is not None and row["best_on_topic"] >= thr
+        )
+        # Off-topic passage gets through: usable off-topic at/above thr AND no on-topic hit
+        off_through = sum(
+            1
+            for row in per_q
+            if (row["best_off_topic"] is not None and row["best_off_topic"] >= thr)
+            and not (row["best_on_topic"] is not None and row["best_on_topic"] >= thr)
+        )
+        by_threshold.append(
+            {
+                "min_score": thr,
+                "hits": hits,
+                "hit_rate": hits / n if n else 0.0,
+                "off_topic_through": off_through,
+                "n": n,
+            }
+        )
+
+    return {
+        "on_topic_top": score_stats(on_topic_scores),
+        "off_topic_top": score_stats(off_topic_scores),
+        "by_threshold": by_threshold,
+        "n_on_topic_top": len(on_topic_scores),
+        "n_off_topic_top": len(off_topic_scores),
+    }
+
+
+def write_threshold_evidence(path: Path, evidence: dict) -> None:
+    lines: list[str] = []
+    lines.append("# Threshold evidence (for Hannan)")
+    lines.append("")
+    lines.append(
+        "Question-mode analysis on `data/index_v2`. Backend `retrieval_min_score` "
+        "is **not** changed — this only reports what alternate cutoffs would do."
+    )
+    lines.append("")
+    lines.append(
+        "Top passage = FAISS rank-1 after subject filter (min_score temporarily 0). "
+        "On-topic = topic word (or compound part, singular/plural) in title or text."
+    )
+    lines.append("")
+    lines.append("## Score distribution of the top passage")
+    lines.append("")
+    lines.append("| Group | n | min | 25th | median | 75th | max |")
+    lines.append("|-------|--:|----:|-----:|-------:|-----:|----:|")
+    for label, key in (("On-topic", "on_topic_top"), ("Off-topic", "off_topic_top")):
+        s = evidence[key]
+        if not s["n"]:
+            lines.append(f"| {label} | 0 | — | — | — | — | — |")
+        else:
+            lines.append(
+                f"| {label} | {s['n']} | {s['min']:.3f} | {s['p25']:.3f} | "
+                f"{s['median']:.3f} | {s['p75']:.3f} | {s['max']:.3f} |"
+            )
+    lines.append("")
+    lines.append("## Hit rate vs min_score cutoff")
+    lines.append("")
+    lines.append(
+        "Hit = ≥1 passage at/above cutoff that passes the keyword gate and is on-topic. "
+        "Off-topic through = questions where an off-topic usable passage clears the "
+        "cutoff but no on-topic usable passage does."
+    )
+    lines.append("")
+    lines.append("| min_score | Hit rate | Hits | Off-topic through |")
+    lines.append("|----------:|---------:|-----:|------------------:|")
+    for row in evidence["by_threshold"]:
+        lines.append(
+            f"| {row['min_score']:.2f} | {row['hit_rate']:.1%} "
+            f"({row['hits']}/{row['n']}) | {row['hits']} | {row['off_topic_through']} |"
+        )
+    lines.append("")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def run_refresh(settings, questions: list[dict]) -> int:
+    """Re-eval new index (question + topic) and write threshold evidence."""
+    min_score = float(settings.retrieval_min_score)
+    k = int(settings.retrieval_k)
+    model_name = settings.embedding_model
+
+    new_ret = make_retriever(NEW_INDEX, min_score=min_score, model_name=model_name)
+
+    print("\n--- Threshold evidence probe (min_score temporarily 0) ---", flush=True)
+    evidence = collect_threshold_evidence(new_ret, questions, k)
+    write_threshold_evidence(OUT_THRESHOLD, evidence)
+    print("\nTOP PASSAGE SCORE DISTRIBUTION")
+    for label, key in (("on-topic", "on_topic_top"), ("off-topic", "off_topic_top")):
+        s = evidence[key]
+        print(
+            f"  {label}: n={s['n']} min={s['min']} p25={s['p25']} "
+            f"median={s['median']} p75={s['p75']} max={s['max']}"
+        )
+    print("HIT RATE AT CUTOFFS")
+    for row in evidence["by_threshold"]:
+        print(
+            f"  min_score={row['min_score']:.2f}: "
+            f"hit={row['hit_rate']:.1%} ({row['hits']}/{row['n']}), "
+            f"off-topic through={row['off_topic_through']}"
+        )
+    print(f"Wrote {OUT_THRESHOLD}")
+
+    new_q = evaluate_index(
+        "new", NEW_INDEX, questions, model_name, min_score, k, retriever=new_ret
+    )
+    topic_eval = evaluate_topic_mode(
+        NEW_INDEX, questions, model_name, min_score, k, retriever=new_ret
+    )
+
+    print("\n" + "=" * 72)
+    print("QUESTION MODE vs PRIOR")
+    print("=" * 72)
+    print(
+        f"  prior: {PRIOR_QUESTION_HIT_RATE:.1%}  |  "
+        f"now: {new_q['hit_rate']:.1%} ({new_q['hits']}/{new_q['n']})"
+    )
+    print("\nPER SUBJECT (question mode)")
+    for subject, stats in sorted(new_q["by_subject"].items()):
+        print(
+            f"  {subject:20s}  {stats['hit_rate']:6.1%} "
+            f"({stats['hits']}/{stats['n']})"
+        )
+
+    misses = [r for r in new_q["questions"] if not r["hit"]]
+    counts = Counter(r["miss_reason"] for r in misses)
+    print(f"\nREMAINING QUESTION-MODE MISSES ({len(misses)}) BY REASON")
+    for reason, n in counts.most_common():
+        print(f"  {reason}: {n}")
+    by = defaultdict(list)
+    for r in misses:
+        by[r["miss_reason"]].append(r)
+    for reason, rows in sorted(by.items(), key=lambda kv: -len(kv[1])):
+        print(f"\n--- {reason} ({len(rows)}) ---")
+        for r in rows:
+            print(f"  [{r['subject']}/{r['topic']}] {r['question']}")
+
+    print_topic_report(topic_eval)
+    print(
+        f"\nTOPIC MODE vs PRIOR: prior={PRIOR_TOPIC_HIT_RATE:.1%}  |  "
+        f"now={topic_eval['hit_rate']:.1%} ({topic_eval['hits']}/{topic_eval['n']})"
+    )
+
+    # Update JSON/summary for the new index only (keep old numbers if present).
+    prior = {}
+    if OUT_JSON.is_file():
+        prior = json.loads(OUT_JSON.read_text(encoding="utf-8"))
+    old_block = prior.get("old")
+    payload = {
+        "settings": {
+            "embedding_model": model_name,
+            "retrieval_k": k,
+            "retrieval_min_score": min_score,
+            "hit_definition": (
+                "FaissRetriever returns >=1 chunk after subject+min_score+top-k, "
+                "chunk passes extractive keyword gate, and any compound topic part "
+                "(singular/plural) appears in passage text or title"
+            ),
+            "data_version_note": "index_v2 after weak-topic fill (data v2.1)",
+        },
+        "old": old_block,
+        "new": new_q,
+        "topic_mode_new": {
+            "n": topic_eval["n"],
+            "hits": topic_eval["hits"],
+            "hit_rate": topic_eval["hit_rate"],
+            "by_subject": topic_eval["by_subject"],
+            "misses": topic_eval["misses"],
+        },
+        "threshold_evidence": evidence,
+        "prior_comparison": {
+            "question_hit_rate_prior": PRIOR_QUESTION_HIT_RATE,
+            "question_hit_rate_now": new_q["hit_rate"],
+            "topic_hit_rate_prior": PRIOR_TOPIC_HIT_RATE,
+            "topic_hit_rate_now": topic_eval["hit_rate"],
+        },
+    }
+    OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
+    OUT_JSON.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    if old_block:
+        write_summary(old_block, new_q, OUT_MD)
+    print(f"\nWrote {OUT_JSON}")
+    return 0
+
+
 def run_diagnose(settings, questions: list[dict]) -> int:
     min_score = float(settings.retrieval_min_score)
     k = int(settings.retrieval_k)
@@ -934,9 +1209,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Retrieval eval old vs new index")
     parser.add_argument(
         "--mode",
-        choices=("question", "topic", "diagnose"),
+        choices=("question", "topic", "diagnose", "refresh"),
         default="question",
-        help="question=eval questions; topic=query topic words; diagnose=full report",
+        help=(
+            "question=eval questions; topic=query topic words; "
+            "diagnose=full report; refresh=re-eval new index + threshold evidence"
+        ),
     )
     parser.add_argument(
         "--index",
@@ -966,6 +1244,9 @@ def main() -> int:
 
     if args.mode == "diagnose":
         return run_diagnose(settings, questions)
+
+    if args.mode == "refresh":
+        return run_refresh(settings, questions)
 
     if args.mode == "topic":
         if args.index in ("new", "both"):

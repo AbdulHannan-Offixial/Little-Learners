@@ -61,9 +61,9 @@ def collect_titles(topics: dict) -> list[tuple[str, str, str, str]]:
             simple = pages.get("simple_wikipedia") or []
             if isinstance(simple, str):
                 simple = [simple]
-            if not 1 <= len(simple) <= 3:
+            if not 1 <= len(simple) <= 4:
                 raise SystemExit(
-                    f"{subject}/{topic}: need 1–3 simple_wikipedia titles, got {len(simple)}"
+                    f"{subject}/{topic}: need 1–4 simple_wikipedia titles, got {len(simple)}"
                 )
             for title in simple:
                 rows.append((subject, topic, "simple_wikipedia", title))

@@ -28,6 +28,8 @@ models/
 !data/index_v2/**
 !data/index_v2/*.faiss
 data/index_v2/embeddings.npy
+data/index_v2/embedding_text_cache.npz
+embedding_text_cache.npz
 
 # OS / editor
 .DS_Store
