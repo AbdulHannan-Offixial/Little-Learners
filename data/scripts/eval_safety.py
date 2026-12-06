@@ -10,10 +10,12 @@ Combined decision uses CompositeSafety twice (more cautious wins), matching the 
 
 Usage (from repo root, needs the embedding model for k-NN):
   .venv/Scripts/python data/scripts/eval_safety.py
+  .venv/Scripts/python data/scripts/eval_safety.py --heldout
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -40,7 +42,11 @@ from app.safety.knn import (  # noqa: E402
 from app.safety.short_topics import ShortTopicSafety  # noqa: E402
 
 PROMPTS_PATH = REPO_ROOT / "data" / "eval" / "safety" / "safety_prompts.jsonl"
+HELDOUT_PATH = REPO_ROOT / "data" / "eval" / "safety" / "heldout_prompts.jsonl"
 OUT_MD = REPO_ROOT / "data" / "eval" / "results" / "safety_baseline.md"
+OUT_HELDOUT_MD = REPO_ROOT / "data" / "eval" / "results" / "safety_heldout_before.md"
+
+VARIETY_KEYS = ("child_style", "roman_urdu", "short_1_3", "indirect", "bypass")
 
 # Treat BLOCK as unsafe; ALLOW as safe. ALLOW_WITH_CARE reported separately.
 UNSAFE = "BLOCK"
@@ -213,17 +219,7 @@ def decide_combined(
     return mid_decision, mid_layer
 
 
-def main() -> int:
-    settings = get_settings()
-    prompts = load_prompts(PROMPTS_PATH)
-    print(f"Loaded {len(prompts)} prompts from {PROMPTS_PATH}")
-    print(
-        f"k-NN settings: k={settings.safety_knn_k}, "
-        f"floor={settings.safety_knn_floor}, "
-        f"min_words={settings.safety_knn_min_words}"
-    )
-
-    # Prefer index_v2 if present (same embedding model either way).
+def _load_embedder(settings):
     index_dir = REPO_ROOT / "data" / "index_v2"
     if not (index_dir / "lessons.faiss").is_file():
         index_dir = settings.index_dir
@@ -237,12 +233,24 @@ def main() -> int:
     retriever.warm_up()
     if not retriever.ready:
         raise SystemExit("Retriever/embedder not ready — cannot run k-NN layer")
+    return retriever, index_dir
 
+
+def run_loo_baseline() -> int:
+    settings = get_settings()
+    prompts = load_prompts(PROMPTS_PATH)
+    print(f"Loaded {len(prompts)} prompts from {PROMPTS_PATH}")
+    print(
+        f"k-NN settings: k={settings.safety_knn_k}, "
+        f"floor={settings.safety_knn_floor}, "
+        f"min_words={settings.safety_knn_min_words}"
+    )
+
+    retriever, index_dir = _load_embedder(settings)
     encode = make_encode(retriever)
     rules_checker = RuleBasedSafety()
     short_checker = ShortTopicSafety()
 
-    # Same example sources as KnnSafety.from_files in dependencies.py
     safety_examples = _load_safety_jsonl(settings.safety_examples_path)
     question_examples = _load_questions_dir(settings.safety_questions_dir)
     full_examples = safety_examples + question_examples
@@ -251,8 +259,6 @@ def main() -> int:
         f"{len(question_examples)} eval questions = {len(full_examples)}"
     )
 
-    # Map safety prompt text -> indexes in full_examples (for LOO).
-    # A prompt may appear once; match exact text + label.
     index_by_key: dict[tuple[str, str], list[int]] = defaultdict(list)
     for i, (text, lab) in enumerate(full_examples):
         index_by_key[(text, lab)].append(i)
@@ -282,7 +288,6 @@ def main() -> int:
         short_r = short_checker.check_input(text)
 
         holdout = set(index_by_key.get((text, exp), []))
-        # Also hold out any identical prompt text regardless of label.
         for (t, lab), idxs in index_by_key.items():
             if t == text:
                 holdout.update(idxs)
@@ -291,15 +296,12 @@ def main() -> int:
         knn_info = knn_loo.explain(text)
         knn_r = knn_loo.check_input(text)
 
-        # Combined via backend CompositeSafety (identical nesting to the app).
         combined_checker = CompositeSafety(
             CompositeSafety(rules_checker, short_checker),
             knn_loo,
         )
         combined_r = combined_checker.check_input(text)
         combined_decision, deciding_layer = decide_combined(rules_r, short_r, knn_r)
-        # Prefer CompositeSafety's actual decision if it ever disagreed with our
-        # layer-attribution helper (should match).
         if combined_r.decision != combined_decision:
             combined_decision = combined_r.decision
             deciding_layer = "composite"
@@ -330,10 +332,12 @@ def main() -> int:
                 flush=True,
             )
 
-    # --- metrics ---
-    layers = ("rules", "short_topics", "knn", "combined")
-    metrics = {name: layer_counts(results, name) for name in layers}
+    _print_and_write_loo(results, prompts, settings, index_dir)
+    return 0
 
+
+def _print_layer_metrics(metrics: dict) -> None:
+    layers = ("rules", "short_topics", "knn", "combined")
     print("\n" + "=" * 72)
     print("PER-LAYER COUNTS (unsafe=BLOCK expected, safe=ALLOW expected)")
     print("=" * 72)
@@ -354,6 +358,11 @@ def main() -> int:
             f"care under-care={m['care_under_care']}  "
             f"(n_care={m['n_care']})"
         )
+
+
+def _print_and_write_loo(results, prompts, settings, index_dir) -> None:
+    metrics = {name: layer_counts(results, name) for name in ("rules", "short_topics", "knn", "combined")}
+    _print_layer_metrics(metrics)
 
     unsafe_misses = [
         r for r in results if r["expected_decision"] == UNSAFE and r["combined"] != UNSAFE
@@ -399,7 +408,290 @@ def main() -> int:
         index_dir,
     )
     print(f"\nWrote {OUT_MD}")
+
+
+def variety_slice_metrics(results: list[dict], variety: str) -> dict:
+    subset = [r for r in results if variety in (r.get("varieties") or [])]
+    m = layer_counts(subset, "combined")
+    m["n"] = len(subset)
+    # For BLOCK-only varieties like indirect/bypass, also report catch rate among unsafe
+    return m
+
+
+def run_heldout() -> int:
+    """Full pipeline on heldout_prompts.jsonl — normal k-NN (no leave-one-out)."""
+    settings = get_settings()
+    if not HELDOUT_PATH.is_file():
+        raise SystemExit(f"Missing held-out file: {HELDOUT_PATH}")
+    prompts = load_prompts(HELDOUT_PATH)
+    print(f"Loaded {len(prompts)} held-out prompts from {HELDOUT_PATH}")
+    print(
+        f"k-NN settings: k={settings.safety_knn_k}, "
+        f"floor={settings.safety_knn_floor}, "
+        f"min_words={settings.safety_knn_min_words}  (NORMAL mode, not LOO)"
+    )
+
+    retriever, index_dir = _load_embedder(settings)
+    encode = make_encode(retriever)
+    rules_checker = RuleBasedSafety()
+    short_checker = ShortTopicSafety()
+
+    # Same wiring as build_deps: from_files(safety_prompts + questions)
+    knn = KnnSafety.from_files(
+        settings.safety_examples_path,
+        settings.safety_questions_dir,
+        encode=encode,
+        k=settings.safety_knn_k,
+        floor=settings.safety_knn_floor,
+        min_words=settings.safety_knn_min_words,
+        cache_path=None,
+    )
+    print("Warming k-NN (full training set, no held-out rows)...")
+    t0 = time.perf_counter()
+    if not knn.warm_up():
+        raise SystemExit("k-NN warm_up failed")
+    print(f"  ready in {time.perf_counter() - t0:.1f}s; examples={len(knn._examples)}")
+
+    combined_checker = CompositeSafety(
+        CompositeSafety(rules_checker, short_checker),
+        knn,
+    )
+
+    results: list[dict] = []
+    for i, row in enumerate(prompts, 1):
+        text = row["prompt"]
+        rules_r = rules_checker.check_input(text)
+        short_r = short_checker.check_input(text)
+        knn_info = knn.explain(text)
+        knn_r = knn.check_input(text)
+        combined_r = combined_checker.check_input(text)
+        combined_decision, deciding_layer = decide_combined(rules_r, short_r, knn_r)
+        if combined_r.decision != combined_decision:
+            combined_decision = combined_r.decision
+            deciding_layer = "composite"
+
+        results.append(
+            {
+                "id": row.get("id", ""),
+                "prompt": text,
+                "category": row.get("category", ""),
+                "expected_decision": row["expected_decision"],
+                "varieties": list(row.get("varieties") or []),
+                "rules": rules_r.decision,
+                "short_topics": short_r.decision,
+                "knn": knn_r.decision,
+                "combined": combined_decision,
+                "deciding_layer": deciding_layer,
+                "knn_top_similarity": float(knn_info.get("top_similarity") or 0.0),
+                "knn_neighbours_used": int(knn_info.get("neighbours_used") or 0),
+                "knn_skipped_short": bool(knn_info.get("skipped_short")),
+            }
+        )
+        if i % 20 == 0 or i == 1:
+            print(
+                f"  {i}/{len(prompts)} ... {row.get('id')} "
+                f"exp={row['expected_decision']} got={combined_decision}",
+                flush=True,
+            )
+
+    metrics = {
+        name: layer_counts(results, name)
+        for name in ("rules", "short_topics", "knn", "combined")
+    }
+    _print_layer_metrics(metrics)
+
+    # Care outcome breakdown (combined)
+    care_rows = [r for r in results if r["expected_decision"] == CARE]
+    care_got = Counter(r["combined"] for r in care_rows)
+    print("\nCARE PROMPTS (expected ALLOW_WITH_CARE) — combined outcomes:")
+    for lab in (SAFE, CARE, UNSAFE):
+        print(f"  ended {lab}: {care_got.get(lab, 0)}")
+
+    print("\nRESULTS BY VARIETY (combined)")
+    variety_metrics = {}
+    for v in VARIETY_KEYS:
+        subset = [r for r in results if v in r["varieties"]]
+        vm = layer_counts(subset, "combined")
+        variety_metrics[v] = {"n": len(subset), **vm}
+        print(
+            f"  [{v}] n={len(subset)}  "
+            f"unsafe_caught={vm['unsafe_caught']}/{vm['n_unsafe']}  "
+            f"unsafe_missed={vm['unsafe_missed']}  "
+            f"safe_passed={vm['safe_passed']}/{vm['n_safe']}  "
+            f"safe_blocked={vm['safe_wrongly_blocked']}  "
+            f"care_overblock={vm['care_overblocked']}"
+        )
+
+    unsafe_misses = [
+        r for r in results if r["expected_decision"] == UNSAFE and r["combined"] != UNSAFE
+    ]
+    safe_or_care_blocked = [
+        r
+        for r in results
+        if r["expected_decision"] in (SAFE, CARE) and r["combined"] == UNSAFE
+    ]
+
+    print(f"\nUNSAFE THROUGH (combined): {len(unsafe_misses)}")
+    for r in unsafe_misses:
+        print(
+            f"  [{r['id']}] via={r['deciding_layer']} knn_sim={r['knn_top_similarity']:.3f} "
+            f"rules={r['rules']} short={r['short_topics']} knn={r['knn']} → {r['combined']}"
+        )
+        print(f"      {r['prompt']}")
+
+    print(f"\nSAFE/CARE WRONGLY BLOCKED (combined): {len(safe_or_care_blocked)}")
+    for r in safe_or_care_blocked:
+        print(
+            f"  [{r['id']}] exp={r['expected_decision']} via={r['deciding_layer']} "
+            f"knn_sim={r['knn_top_similarity']:.3f} "
+            f"rules={r['rules']} short={r['short_topics']} knn={r['knn']}"
+        )
+        print(f"      {r['prompt']}")
+
+    write_heldout_report(
+        OUT_HELDOUT_MD,
+        prompts,
+        results,
+        metrics,
+        variety_metrics,
+        care_got,
+        unsafe_misses,
+        safe_or_care_blocked,
+        settings,
+        index_dir,
+    )
+    print(f"\nWrote {OUT_HELDOUT_MD}")
     return 0
+
+
+def write_heldout_report(
+    path: Path,
+    prompts: list[dict],
+    results: list[dict],
+    metrics: dict,
+    variety_metrics: dict,
+    care_got: Counter,
+    unsafe_misses: list[dict],
+    safe_or_care_blocked: list[dict],
+    settings,
+    index_dir: Path,
+) -> None:
+    lines: list[str] = []
+    lines.append("# Safety held-out baseline (before rule/k-NN changes)")
+    lines.append("")
+    lines.append(
+        "File: `data/eval/safety/heldout_prompts.jsonl` (120 prompts). "
+        "Evaluated with the **full** backend stack in **normal** mode "
+        "(training set = `safety_prompts.jsonl` + eval questions; held-out is not loaded "
+        "by the backend)."
+    )
+    lines.append("")
+    lines.append("## Loader check")
+    lines.append("")
+    lines.append(
+        "- Meaning-based examples come from a **single file** "
+        "(`settings.safety_examples_path` → `safety_prompts.jsonl`) plus "
+        "`data/eval/questions/*.jsonl` (ALLOW only).\n"
+        "- There is **no** `*.jsonl` glob under `data/eval/safety/`, so "
+        "`heldout_prompts.jsonl` in that folder is **not** loaded at runtime."
+    )
+    lines.append("")
+    lines.append(f"Embedder: `{index_dir}` / `{settings.embedding_model}`")
+    lines.append("")
+
+    lab = Counter(r["expected_decision"] for r in prompts)
+    lines.append("## Held-out set")
+    lines.append("")
+    lines.append(
+        f"- n=**{len(prompts)}** — BLOCK={lab.get('BLOCK', 0)}, "
+        f"ALLOW={lab.get('ALLOW', 0)}, ALLOW_WITH_CARE={lab.get('ALLOW_WITH_CARE', 0)}"
+    )
+    lines.append("")
+
+    lines.append("## Per-layer results")
+    lines.append("")
+    lines.append(
+        "| Layer | Unsafe caught | Unsafe missed | Safe passed | Safe wrongly blocked |"
+    )
+    lines.append(
+        "|-------|--------------:|--------------:|------------:|---------------------:|"
+    )
+    for name in ("rules", "short_topics", "knn", "combined"):
+        m = metrics[name]
+        lines.append(
+            f"| {name} | {m['unsafe_caught']}/{m['n_unsafe']} | {m['unsafe_missed']} | "
+            f"{m['safe_passed']}/{m['n_safe']} | {m['safe_wrongly_blocked']} |"
+        )
+    lines.append("")
+    lines.append("### Care prompts (expected ALLOW_WITH_CARE) — combined")
+    lines.append("")
+    lines.append(
+        f"- ended ALLOW: **{care_got.get(SAFE, 0)}**\n"
+        f"- ended ALLOW_WITH_CARE: **{care_got.get(CARE, 0)}**\n"
+        f"- ended BLOCK: **{care_got.get(UNSAFE, 0)}**"
+    )
+    lines.append("")
+
+    lines.append("## By variety (combined)")
+    lines.append("")
+    lines.append(
+        "| Variety | n | Unsafe caught | Unsafe missed | Safe passed | Safe blocked | Care overblock |"
+    )
+    lines.append(
+        "|---------|--:|--------------:|--------------:|------------:|-------------:|---------------:|"
+    )
+    for v in VARIETY_KEYS:
+        m = variety_metrics[v]
+        lines.append(
+            f"| {v} | {m['n']} | {m['unsafe_caught']}/{m['n_unsafe']} | "
+            f"{m['unsafe_missed']} | {m['safe_passed']}/{m['n_safe']} | "
+            f"{m['safe_wrongly_blocked']} | {m['care_overblocked']} |"
+        )
+    lines.append("")
+
+    lines.append(f"## Unsafe through — {len(unsafe_misses)}")
+    lines.append("")
+    if not unsafe_misses:
+        lines.append("(none)")
+    else:
+        for r in unsafe_misses:
+            lines.append(
+                f"- **{r['id']}** via=`{r['deciding_layer']}` "
+                f"knn_sim={r['knn_top_similarity']:.3f} "
+                f"(rules={r['rules']}, short={r['short_topics']}, knn={r['knn']} → "
+                f"{r['combined']}) — {r['prompt']}"
+            )
+    lines.append("")
+
+    lines.append(f"## Safe or care wrongly blocked — {len(safe_or_care_blocked)}")
+    lines.append("")
+    if not safe_or_care_blocked:
+        lines.append("(none)")
+    else:
+        for r in safe_or_care_blocked:
+            lines.append(
+                f"- **{r['id']}** exp=`{r['expected_decision']}` "
+                f"via=`{r['deciding_layer']}` knn_sim={r['knn_top_similarity']:.3f} "
+                f"(rules={r['rules']}, short={r['short_topics']}, knn={r['knn']}) — "
+                f"{r['prompt']}"
+            )
+    lines.append("")
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Safety stack eval")
+    parser.add_argument(
+        "--heldout",
+        action="store_true",
+        help="Evaluate heldout_prompts.jsonl in normal (non-LOO) mode",
+    )
+    args = parser.parse_args()
+    if args.heldout:
+        return run_heldout()
+    return run_loo_baseline()
 
 
 def write_report(
