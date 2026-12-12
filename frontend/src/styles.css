@@ -503,3 +503,15 @@ h2 { font-size: 1.35rem; margin-bottom: 10px; }
   width: 100%; margin-top: var(--space-2);
 }
 .load-error-actions .btn { min-height: 48px; }
+
+/* Block guard */
+.block-guard {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-3);
+  max-width: 100%; min-width: 0; text-align: center;
+}
+.block-guard-mascot { display: flex; justify-content: center; }
+.block-guard-text {
+  margin: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word;
+  font-weight: 800; color: var(--text);
+}
+.block-guard-skip { min-height: 48px; min-width: 120px; }

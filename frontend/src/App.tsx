@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { fetchLesson } from "./api";
+import { BlockGuard } from "./components/BlockGuard";
 import { BlockView } from "./components/Blocks";
 import { LoadingPanel } from "./components/LoadingPanel";
 import { Mascot } from "./components/shell/Mascot";
@@ -33,9 +34,11 @@ export default function App() {
   const [open, setOpen] = useState(() => localStorage.getItem("side") !== "closed");
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const [errMsg, setErrMsg] = useState("");
+  const [skipped, setSkipped] = useState<number[]>([]);
 
   const abortRef = useRef<AbortController | null>(null);
   const reqIdRef = useRef(0);
+  const skipLockRef = useRef(false);
 
   useEffect(() => { localStorage.setItem("side", open ? "open" : "closed"); }, [open]);
 
@@ -48,8 +51,14 @@ export default function App() {
     return () => { abortRef.current?.abort(); };
   }, []);
 
-  const play = (l: Lesson) => { setLesson(l); setI(0); setScore(0); setReady(false); setScreen("lesson"); };
-  const reset = () => { setTopic(""); setSubject(null); setScore(0); setScreen("home"); };
+  useEffect(() => { skipLockRef.current = false; }, [i, screen]);
+
+  const play = (l: Lesson) => {
+    setLesson(l); setI(0); setScore(0); setReady(false); setSkipped([]); setScreen("lesson");
+  };
+  const reset = () => {
+    setTopic(""); setSubject(null); setScore(0); setSkipped([]); setScreen("home");
+  };
 
   function cancelLoading() {
     abortRef.current?.abort();
@@ -83,12 +92,20 @@ export default function App() {
     }
   }
 
-  const graded = lesson ? countGraded(lesson.blocks) : 0;
+  const graded = lesson
+    ? countGraded(lesson.blocks.filter((_, idx) => !skipped.includes(idx)))
+    : 0;
   const result = getResult(score, graded);
   const next = () => {
     if (!lesson) return;
     if (i + 1 >= lesson.blocks.length) setScreen("done");
     else { setI(i + 1); setReady(false); }
+  };
+  const skip = () => {
+    if (!lesson || skipLockRef.current) return;
+    skipLockRef.current = true;
+    setSkipped((s) => (s.includes(i) ? s : [...s, i]));
+    next();
   };
 
   return (
@@ -176,7 +193,9 @@ export default function App() {
                       <b>{lesson.emoji} {lesson.title}</b><span>{i + 1} of {lesson.blocks.length}</span>
                     </div>
                     <div className="bar"><div style={{ width: `${((i + 1) / lesson.blocks.length) * 100}%` }} /></div>
-                    <BlockView key={i} block={lesson.blocks[i]} onDone={(ok?: boolean) => { setReady(true); if (ok === true && isGraded(lesson.blocks[i].type)) setScore((s) => s + 1); }} />
+                    <BlockGuard key={i} onSkip={skip}>
+                      <BlockView block={lesson.blocks[i]} onDone={(ok?: boolean) => { setReady(true); if (ok === true && isGraded(lesson.blocks[i].type)) setScore((s) => s + 1); }} />
+                    </BlockGuard>
                     <button className="btn next" disabled={!ready} onClick={next}>{i + 1 >= lesson.blocks.length ? "Finish" : "Next"}</button>
                   </>
                 )}

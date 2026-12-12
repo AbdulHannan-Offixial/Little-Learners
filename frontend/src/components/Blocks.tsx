@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { motion } from "motion/react";
 import type { Block } from "../types";
 import type { QuizBlockV2 } from "../typesV2";
@@ -8,6 +8,11 @@ import { NumberLine } from "./blocks/NumberLine";
 import { BlockFrame } from "./shell/BlockFrame";
 import { Listen } from "./shell/Listen";
 import { useBlockState } from "./shell/useBlockState";
+
+/** DEV-only lazy bridge to v2 registry; eliminated from production builds. */
+const DevV2Block = import.meta.env.DEV
+  ? lazy(() => import("./blocks-dev/DevV2Block"))
+  : null;
 
 type Done = (ok?: boolean) => void;
 type Of<T extends Block["type"]> = Extract<Block, { type: T }>;
@@ -137,5 +142,16 @@ export function BlockView({ block, onDone }: { block: Block; onDone: Done }) {
     case "flashcard": return <Flashcard b={block} onDone={onDone} />;
     case "diagram": return <Diagram b={block} onDone={onDone} />;
     case "match": return <Match block={block} onDone={onDone} />;
+    default: {
+      const type = (block as { type: string }).type;
+      if (import.meta.env.DEV && DevV2Block) {
+        return (
+          <Suspense fallback={<p className="note">Loading...</p>}>
+            <DevV2Block block={block as { type: string }} onDone={onDone} />
+          </Suspense>
+        );
+      }
+      throw new Error("Unsupported block type: " + type);
+    }
   }
 }

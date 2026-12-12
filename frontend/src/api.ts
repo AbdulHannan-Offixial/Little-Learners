@@ -98,6 +98,54 @@ async function mock(topic: string, subject: Subject | null, signal?: AbortSignal
       await sleep(2_000, signal);
       throw new Error("Test failure");
     }
+    if (topic.startsWith("__v2")) {
+      await sleep(600, signal);
+      const { GALLERY } = await import("./gallery/fixtures");
+      const ids = [
+        "truefalse-normal",
+        "tap-normal",
+        "scenario-normal",
+        "mistake-normal",
+        "order-normal",
+        "sentence-normal",
+        "groups-normal",
+        "match-normal",
+        "counting-normal",
+        "numberline-normal",
+        "quiz-normal",
+        "explainer-normal",
+      ];
+      const blocks = [];
+      for (const id of ids) {
+        const fix = GALLERY.find((g) => g.id === id);
+        if (!fix) {
+          console.warn("DEV __v2: missing fixture", id);
+          continue;
+        }
+        blocks.push(fix.block);
+      }
+      // Cast: fixtures are BlockV2; player accepts them via BlockView / DEV registry.
+      return { title: "All new blocks (dev)", subject: "Math", emoji: "🧪", blocks } as Lesson;
+    }
+    if (topic.startsWith("__crash")) {
+      await sleep(600, signal);
+      const { GALLERY } = await import("./gallery/fixtures");
+      const story = SAMPLES[0].blocks.find((b) => b.type === "story") ?? SAMPLES[0].blocks[0];
+      const quizFix = GALLERY.find((g) => g.id === "quiz-normal");
+      // Cast: intentional bad options / unknown type for BlockGuard testing (bypasses clean()).
+      const brokenQuiz = {
+        type: "quiz",
+        question: "This quiz is broken on purpose.",
+        options: null,
+        answer: 0,
+        explanation: "Should never render.",
+      } as unknown as Lesson["blocks"][number];
+      const boom = { type: "__boom" } as unknown as Lesson["blocks"][number];
+      const blocks: Lesson["blocks"] = [story, brokenQuiz, boom];
+      if (quizFix) blocks.push(quizFix.block as Lesson["blocks"][number]);
+      else console.warn("DEV __crash: missing quiz-normal fixture");
+      return { title: "Crash test (dev)", subject: "Math", emoji: "💥", blocks };
+    }
   }
   await sleep(1200, signal);
   return pickMockLesson(topic, subject);
