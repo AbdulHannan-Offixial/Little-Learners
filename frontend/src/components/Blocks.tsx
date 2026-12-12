@@ -1,23 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import type { Block } from "../types";
+import type { QuizBlockV2 } from "../typesV2";
+import { Counting } from "./blocks/Counting";
+import { Match } from "./blocks/Match";
+import { NumberLine } from "./blocks/NumberLine";
+import { BlockFrame } from "./shell/BlockFrame";
+import { Listen } from "./shell/Listen";
+import { useBlockState } from "./shell/useBlockState";
 
 type Done = (ok?: boolean) => void;
 type Of<T extends Block["type"]> = Extract<Block, { type: T }>;
 
-/** Browser text-to-speech placeholder; replace with Kokoro audio from the backend later. */
-function speak(text: string) {
-  if (!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US";
-  u.rate = 0.9;
-  speechSynthesis.speak(u);
-}
-
-const Listen = ({ text, audio }: { text: string; audio?: string }) => (
-  <button className="listen" onClick={() => (audio ? new Audio(audio).play() : speak(text))}>🔊 Listen</button>
-);
+const QUIZ_CHEERS = ["Yes! That's right!", "Nice one!", "You got it!", "Brilliant!"];
 
 function Story({ b, onDone }: { b: Of<"story">; onDone: Done }) {
   useEffect(() => onDone(), []);
@@ -47,106 +42,31 @@ function Explainer({ b, onDone }: { b: Of<"explainer">; onDone: Done }) {
   );
 }
 
-function Counting({ b, onDone }: { b: Of<"counting">; onDone: Done }) {
-  const [tapped, setTapped] = useState<number[]>([]);
-  const tap = (i: number) => {
-    if (tapped.includes(i)) return;
-    const next = [...tapped, i];
-    setTapped(next);
-    if (next.length === b.count) onDone(true);
-  };
-  return (
-    <div className="card center">
-      <h2>{b.prompt}</h2>
-      <div className="row">
-        {Array.from({ length: b.count }, (_, i) => (
-          <motion.button key={i} className={"item" + (tapped.includes(i) ? " on" : "")} whileTap={{ scale: 0.8 }} onClick={() => tap(i)}>
-            {b.emoji}{tapped.includes(i) && <span className="num">{tapped.indexOf(i) + 1}</span>}
-          </motion.button>
-        ))}
-      </div>
-      <p className="big">{tapped.length === b.count ? `You counted ${b.count}! 🎉` : tapped.length}</p>
-    </div>
-  );
-}
-
-function Quiz({ b, onDone }: { b: Of<"quiz">; onDone: Done }) {
-  const [wrong, setWrong] = useState<number[]>([]);
-  const [right, setRight] = useState(false);
+function Quiz({ b, onDone }: { b: QuizBlockV2; onDone: Done }) {
+  const { status, attempts, wrong, correct } = useBlockState(onDone);
+  const [wrongOpts, setWrongOpts] = useState<number[]>([]);
   const pick = (i: number) => {
-    if (right) return;
-    if (i === b.answer) { setRight(true); onDone(wrong.length === 0); }
-    else if (!wrong.includes(i)) setWrong([...wrong, i]);
+    if (status === "correct" || wrongOpts.includes(i)) return;
+    if (i === b.answer) correct();
+    else { setWrongOpts((w) => [...w, i]); wrong(); }
   };
+  const feedback =
+    status === "correct"
+      ? { kind: "correct" as const, message: QUIZ_CHEERS[Math.min(Math.max(attempts - 1, 0), QUIZ_CHEERS.length - 1)], explanation: b.explanation }
+      : status === "wrong"
+        ? { kind: "wrong" as const, message: "Not quite. Try another one!" }
+        : null;
   return (
-    <div className="card">
-      <h2>{b.question}</h2>
-      <Listen text={b.question} />
+    <BlockFrame prompt={b.question} listenText={b.question} hint={b.hint} feedback={feedback}>
       <div className="opts">
         {b.options.map((o, i) => (
-          <motion.button key={i} whileTap={{ scale: 0.95 }} animate={wrong.includes(i) ? { x: [0, -8, 8, -8, 0] } : {}}
-            className={"opt" + (right && i === b.answer ? " good" : "") + (wrong.includes(i) ? " bad" : "")} onClick={() => pick(i)}>{o}</motion.button>
+          <motion.button key={i} type="button" whileTap={{ scale: 0.95 }} animate={wrongOpts.includes(i) ? { x: [0, -8, 8, -8, 0] } : {}}
+            className={"opt" + (status === "correct" && i === b.answer ? " good" : "") + (wrongOpts.includes(i) ? " bad" : "")}
+            disabled={status === "correct" || wrongOpts.includes(i)}
+            onClick={() => pick(i)}>{o}</motion.button>
         ))}
       </div>
-      {right && <p className="note">🎉 {b.explanation}</p>}
-      {!right && wrong.length > 0 && <p className="note">Not quite. Try another one!</p>}
-    </div>
-  );
-}
-
-function Match({ b, onDone }: { b: Of<"match">; onDone: Done }) {
-  const rights = useMemo(() => b.pairs.map((p) => p.right).sort(() => Math.random() - 0.5), [b]);
-  const [sel, setSel] = useState<string | null>(null);
-  const [done, setDone] = useState<string[]>([]);
-  const [miss, setMiss] = useState(0);
-  const [flash, setFlash] = useState<string | null>(null);
-  const partner = (l: string) => b.pairs.find((p) => p.left === l)!.right;
-  const pickRight = (r: string) => {
-    if (!sel || done.includes(r)) return;
-    if (partner(sel) === r) {
-      const d = [...done, r];
-      setDone(d); setSel(null);
-      if (d.length === b.pairs.length) onDone(miss === 0);
-    } else { setMiss(miss + 1); setFlash(r); setTimeout(() => setFlash(null), 400); }
-  };
-  return (
-    <div className="card">
-      <h2>{b.prompt}</h2>
-      <p className="note">Tap a word on the left, then its match on the right.</p>
-      <div className="cols">
-        <div className="opts">{b.pairs.map((p) => (
-          <button key={p.left} className={"opt" + (sel === p.left ? " sel" : "") + (done.includes(p.right) ? " good" : "")}
-            onClick={() => !done.includes(p.right) && setSel(p.left)}>{p.left}</button>))}</div>
-        <div className="opts">{rights.map((r) => (
-          <motion.button key={r} animate={flash === r ? { x: [0, -8, 8, -8, 0] } : {}}
-            className={"opt" + (done.includes(r) ? " good" : "") + (flash === r ? " bad" : "")} onClick={() => pickRight(r)}>{r}</motion.button>))}</div>
-      </div>
-    </div>
-  );
-}
-
-function NumberLine({ b, onDone }: { b: Of<"numberline">; onDone: Done }) {
-  const [at, setAt] = useState(b.start);
-  const [tries, setTries] = useState(0);
-  const [ok, setOk] = useState(false);
-  const nums = Array.from({ length: b.max - b.min + 1 }, (_, k) => b.min + k);
-  const pick = (n: number) => {
-    if (ok) return;
-    setAt(n);
-    if (n === b.target) { setOk(true); onDone(tries === 0); } else setTries(tries + 1);
-  };
-  return (
-    <div className="card center">
-      <h2>{b.prompt}</h2>
-      <div className="nline">
-        {nums.map((n) => (
-          <button key={n} className={"tick" + (ok && n === b.target ? " good" : "")} onClick={() => pick(n)}>
-            {n === at && <motion.span layoutId="frog" className="frog">🐸</motion.span>}{n}
-          </button>
-        ))}
-      </div>
-      {ok ? <p className="big">Yes, {b.target}! 🎉</p> : tries > 0 && <p className="note">Not quite. Try another number!</p>}
-    </div>
+    </BlockFrame>
   );
 }
 
@@ -211,11 +131,11 @@ export function BlockView({ block, onDone }: { block: Block; onDone: Done }) {
   switch (block.type) {
     case "story": return <Story b={block} onDone={onDone} />;
     case "explainer": return <Explainer b={block} onDone={onDone} />;
-    case "counting": return <Counting b={block} onDone={onDone} />;
+    case "counting": return <Counting block={block} onDone={onDone} />;
     case "quiz": return <Quiz b={block} onDone={onDone} />;
-    case "numberline": return <NumberLine b={block} onDone={onDone} />;
+    case "numberline": return <NumberLine block={block} onDone={onDone} />;
     case "flashcard": return <Flashcard b={block} onDone={onDone} />;
     case "diagram": return <Diagram b={block} onDone={onDone} />;
-    case "match": return <Match b={block} onDone={onDone} />;
+    case "match": return <Match block={block} onDone={onDone} />;
   }
 }
