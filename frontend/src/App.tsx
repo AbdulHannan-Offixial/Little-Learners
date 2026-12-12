@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { fetchLesson } from "./api";
 import { BlockView } from "./components/Blocks";
+import { LoadingPanel } from "./components/LoadingPanel";
+import { Mascot } from "./components/shell/Mascot";
 import { countGraded, getResult, isGraded } from "./scoring";
 import type { Lesson, Refusal, Subject } from "./types";
 
@@ -11,6 +13,9 @@ const IDEAS = [
   { e: "🍎", q: "Count to five with apples" },
   { e: "💻", q: "What is a computer?" },
 ];
+
+const TIMEOUT_MSG = "The lesson took too long. Please try again.";
+const FRIENDLY_ERR = "Oops! Something went wrong. Let's try again.";
 
 export default function App() {
   const [dark, setDark] = useState(() => {
@@ -26,9 +31,11 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [score, setScore] = useState(0);
   const [open, setOpen] = useState(() => localStorage.getItem("side") !== "closed");
-  const [slow, setSlow] = useState(false);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const [errMsg, setErrMsg] = useState("");
+
+  const abortRef = useRef<AbortController | null>(null);
+  const reqIdRef = useRef(0);
 
   useEffect(() => { localStorage.setItem("side", open ? "open" : "closed"); }, [open]);
 
@@ -37,25 +44,43 @@ export default function App() {
     localStorage.setItem("theme", dark ? "dark" : "light");
   }, [dark]);
 
+  useEffect(() => {
+    return () => { abortRef.current?.abort(); };
+  }, []);
+
   const play = (l: Lesson) => { setLesson(l); setI(0); setScore(0); setReady(false); setScreen("lesson"); };
   const reset = () => { setTopic(""); setSubject(null); setScore(0); setScreen("home"); };
+
+  function cancelLoading() {
+    abortRef.current?.abort();
+    reqIdRef.current += 1;
+    setScreen("home");
+  }
 
   async function start(q?: string) {
     const t = (q ?? topic).trim();
     if (!t && !subject) return;
     setTopic(t);
-    setSlow(false);
     setScreen("loading");
-    const timer = setTimeout(() => setSlow(true), 8000);
+
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    const reqId = ++reqIdRef.current;
+
     try {
-      const r = await fetchLesson(t, subject);
+      const r = await fetchLesson(t, subject, ctrl.signal);
+      if (reqId !== reqIdRef.current) return;
       if ("refused" in r) { setRefusal(r); setScreen("refused"); return; }
       setHistory((h) => [r, ...h.filter((x) => x.title !== r.title)].slice(0, 8));
       play(r);
     } catch (e) {
-      setErrMsg(e instanceof Error ? e.message : "");
+      if (reqId !== reqIdRef.current) return;
+      if (e instanceof Error && e.name === "AbortError") return;
+      const raw = e instanceof Error ? e.message : "";
+      setErrMsg(raw === TIMEOUT_MSG ? TIMEOUT_MSG : FRIENDLY_ERR);
       setScreen("error");
-    } finally { clearTimeout(timer); }
+    }
   }
 
   const graded = lesson ? countGraded(lesson.blocks) : 0;
@@ -116,10 +141,7 @@ export default function App() {
               <span className="avatar">✦</span>
               <div className="a-body">
                 {screen === "loading" && (
-                  <>
-                    <div className="dots" aria-label="Making your lesson"><i /><i /><i /></div>
-                    {slow && <p className="note">Still working on it. Bigger lessons can take a minute.</p>}
-                  </>
+                  <LoadingPanel onCancel={cancelLoading} />
                 )}
 
                 {screen === "refused" && refusal && (
@@ -135,10 +157,16 @@ export default function App() {
                 )}
 
                 {screen === "error" && (
-                  <div className="card">
+                  <div className="card load-error">
+                    <div className="load-error-mascot">
+                      <Mascot mood="oops" size="md" />
+                    </div>
                     <h2>We couldn’t make that lesson.</h2>
-                    <p className="note">{errMsg || "Check that the server is running, then try again."}</p>
-                    <button className="btn" onClick={() => start()}>Try again</button>
+                    <p className="note">{errMsg || FRIENDLY_ERR}</p>
+                    <div className="load-error-actions">
+                      <button type="button" className="btn" onClick={() => start()}>Try again</button>
+                      <button type="button" className="btn alt" onClick={() => setScreen("home")}>Back</button>
+                    </div>
                   </div>
                 )}
 

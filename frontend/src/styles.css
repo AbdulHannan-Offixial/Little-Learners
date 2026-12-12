@@ -469,3 +469,37 @@ h2 { font-size: 1.35rem; margin-bottom: 10px; }
   font-size: 1.5rem; line-height: 1.2; pointer-events: none;
 }
 .nline-empty { max-width: 100%; overflow-wrap: anywhere; }
+
+/* Loading panel */
+.load-panel {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-3);
+  max-width: 100%; min-width: 0; padding: var(--space-2) 0;
+  text-align: center;
+}
+.load-sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.load-mascot { display: flex; justify-content: center; }
+.load-main {
+  margin: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word;
+  font-size: 1.15rem; font-weight: 800; color: var(--text);
+}
+.load-note, .load-thanks {
+  margin: 0; max-width: 100%; overflow-wrap: anywhere;
+  color: var(--muted); font-size: 0.95rem; font-weight: 700;
+}
+.load-fact {
+  width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+  text-align: left; padding: var(--space-3);
+}
+.load-fact-label { margin: 0 0 var(--space-1); font-weight: 800; font-size: 0.9rem; color: var(--muted); }
+.load-fact-text { margin: 0; overflow-wrap: anywhere; word-break: break-word; font-weight: 700; }
+.load-cancel { min-height: 48px; min-width: 120px; }
+.load-error { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; max-width: 100%; }
+.load-error-mascot { display: flex; justify-content: center; }
+.load-error-actions {
+  display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center;
+  width: 100%; margin-top: var(--space-2);
+}
+.load-error-actions .btn { min-height: 48px; }
