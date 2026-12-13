@@ -130,4 +130,35 @@ def lesson_texts(lesson: Lesson) -> list[str]:
             out.append(b.prompt)
             for p in b.pairs:
                 out += [p.left, p.right]
+        elif b.type == "truefalse":
+            for statement in b.statements:
+                out += [statement.text, statement.explanation]
+        elif b.type == "sort":
+            out.append(b.prompt)
+            out += [bucket.name for bucket in b.buckets]
+            out += [item.text for item in b.items]
+        elif b.type == "order":
+            out.append(b.prompt)
+            out += [step.text for step in b.steps]
+        elif b.type == "tap":
+            out.append(b.prompt)
+            out += [item.label for item in b.items]
+        elif b.type == "sentence":
+            out.append(b.prompt)
+            out.append(" ".join(b.words))
+        elif b.type == "mistake":
+            out += [b.prompt, *b.items, b.fix, b.explanation]
+        elif b.type == "groups":
+            out.append(b.prompt)
+        elif b.type == "scenario":
+            out.append(b.situation)
+            for choice in b.choices:
+                out += [choice.text, choice.feedback]
+        elif b.type == "memory":
+            if b.prompt:
+                out.append(b.prompt)
+            for pair in b.pairs:
+                out += [pair.a, pair.b]
+        if getattr(b, "hint", None):
+            out.append(b.hint)
     return out

@@ -83,6 +83,9 @@ class Settings(BaseSettings):
     cache_enabled: bool = True
     cache_max_items: int = 200
 
+    # Comma-separated block types the generator may use. Not wired into the pipeline yet.
+    enabled_blocks: str = "story,explainer,counting,quiz,numberline,flashcard,diagram,match"
+
     # folders
     samples_dir: Path = REPO_ROOT / "shared" / "samples"
     prompts_dir: Path = REPO_ROOT / "backend" / "prompts"
@@ -90,6 +93,12 @@ class Settings(BaseSettings):
     @property
     def frontend_origin_list(self) -> list[str]:
         return [o.strip() for o in self.frontend_origins.split(",") if o.strip()]
+
+
+def is_block_enabled(settings: Settings, block_type: str) -> bool:
+    """True when block_type is in the comma-separated enabled_blocks list."""
+    enabled = {part.strip() for part in settings.enabled_blocks.split(",") if part.strip()}
+    return block_type in enabled
 
 
 @lru_cache
