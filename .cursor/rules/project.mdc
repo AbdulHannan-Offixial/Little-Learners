@@ -2,3 +2,7 @@
 alwaysApply: true
 ---
 Read docs/PROJECT_CONTEXT.md and docs/BACKEND_SPEC.md. Use the names in the spec exactly. If you think a name should change, tell me; don't change it.
+Never rename existing files, classes, functions, or settings (see docs/BACKEND_SPEC.md).
+All tests in backend/tests must keep passing. Run pytest after every change.
+Route functions stay plain `def`. Keep code simple and commented: the developer is learning backend.
+Add a test for every bug you fix. Do not add dependencies without asking.
