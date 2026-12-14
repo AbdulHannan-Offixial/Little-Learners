@@ -182,6 +182,10 @@ export const V2_NEW_TYPES: readonly string[] = [
  * 15. SentenceBlock: the player shows words exactly as stored; the sentence read aloud after success is words.join(' '); words with the same text are interchangeable in the check. (OPEN)
  * 16. GroupsBlock: the player keeps choices in the order sent; filling the boxes can never be wrong (only the choice counts for the score); a full 5 x 6 block needs 30 taps, so smaller numbers are recommended for most lessons. (OPEN)
  * 17. NumberLine: a wrong tap shows 'Try a bigger number' or 'Try a smaller number' (derived from target); counting stays ungraded. (OPEN)
+ * 18. MemoryBlock: not scored (flipping a wrong card is part of the game); two cards match when they belong to the same pair or have identical text ignoring case; pair texts are 1-120 characters. (OPEN)
+ * 19. SortBlock: the player uses tap-to-place instead of dragging (tap an item, then tap its group); every bucket should receive at least one item; item texts are 1-120 characters, bucket names up to about 30. (OPEN)
+ * 20. Explainer animation: the player builds fade_in, count_up, number_line_hop and flow_arrows; the other five allow-list names (highlight_words, group_merge, split_parts, cycle_loop, timeline) currently fall back to fade_in. Animations are driven only by the title and steps (emoji + text), no extra fields. (OPEN)
+ * 21. Explainer steps: 1-8 steps, texts 1-600 characters, emoji 1-16 characters. (OPEN)
  */
 
 /*

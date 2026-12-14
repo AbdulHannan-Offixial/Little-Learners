@@ -1,9 +1,11 @@
 import type { ComponentType } from "react";
 import { Groups } from "./Groups";
+import { Memory } from "./Memory";
 import { Mistake } from "./Mistake";
 import { Order } from "./Order";
 import { Scenario } from "./Scenario";
 import { Sentence } from "./Sentence";
+import { Sort } from "./Sort";
 import { Tap } from "./Tap";
 import { TrueFalse } from "./TrueFalse";
 
@@ -19,4 +21,6 @@ export const BLOCKS_V2: Record<string, ComponentType<{ block: any; onDone: (ok?:
   order: Order,
   sentence: Sentence,
   groups: Groups,
+  memory: Memory,
+  sort: Sort,
 };

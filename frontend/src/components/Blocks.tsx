@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import type { Block } from "../types";
 import type { QuizBlockV2 } from "../typesV2";
 import { Counting } from "./blocks/Counting";
+import { Explainer } from "./blocks/Explainer";
 import { Match } from "./blocks/Match";
 import { NumberLine } from "./blocks/NumberLine";
 import { BlockFrame } from "./shell/BlockFrame";
@@ -26,23 +27,6 @@ function Story({ b, onDone }: { b: Of<"story">; onDone: Done }) {
       <motion.div className="hero-emoji" animate={{ y: [0, -14, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}>{b.emoji}</motion.div>
       <p className="story">{b.text}</p>
       <Listen text={b.text} audio={b.audio} />
-    </div>
-  );
-}
-
-function Explainer({ b, onDone }: { b: Of<"explainer">; onDone: Done }) {
-  const [n, setN] = useState(1);
-  useEffect(() => { if (n === b.steps.length) onDone(); }, [n]);
-  return (
-    <div className="card">
-      <h2>{b.title}</h2>
-      {b.steps.slice(0, n).map((s, i) => (
-        <motion.div key={i} className="step" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }}>
-          <span className="step-emoji">{s.emoji}</span><span>{s.text}</span>
-          <Listen text={s.text} />
-        </motion.div>
-      ))}
-      {n < b.steps.length && <button className="btn alt" onClick={() => setN(n + 1)}>Show next step</button>}
     </div>
   );
 }
@@ -135,7 +119,7 @@ function Diagram({ b, onDone }: { b: Of<"diagram">; onDone: Done }) {
 export function BlockView({ block, onDone }: { block: Block; onDone: Done }) {
   switch (block.type) {
     case "story": return <Story b={block} onDone={onDone} />;
-    case "explainer": return <Explainer b={block} onDone={onDone} />;
+    case "explainer": return <Explainer block={block} onDone={onDone} />;
     case "counting": return <Counting block={block} onDone={onDone} />;
     case "quiz": return <Quiz b={block} onDone={onDone} />;
     case "numberline": return <NumberLine block={block} onDone={onDone} />;
