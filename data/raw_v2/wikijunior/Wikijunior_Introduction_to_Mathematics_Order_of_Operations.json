@@ -1,0 +1,8 @@
+{
+  "subject": "Mathematics",
+  "topic": "Multiplication",
+  "title": "Wikijunior:Introduction to Mathematics/Order of Operations",
+  "source": "wikijunior",
+  "source_url": "https://en.wikibooks.org/wiki/Wikijunior%3AIntroduction_to_Mathematics/Order_of_Operations",
+  "text": "New Words\nOrder of Operations\nPrecedence\nBrackets\n\n\nLesson\nEvaluate the expression 3 + 4 × 5.\nIf you add first, it is 7 × 5 and evaluates to 35.\nIf you multiply first, it is 3 + 20 and evaluates to 23.\nIs the first or second answer true?\nWith no order of operations all of the two answers are true.  If an expression evaluates to more than one answer, math does not work.  The order of operations says the order you do operations, so there is only one way to evaluate an expression.\nYou use precedence to make the order of operations.  All operations have a precedence that is more, less, or the same as an other operation.  You do operations with more precedence before you do operations with less precedence.  You do operations with the same precedence from left to right.\nThis list says the order of precedence for operations.  Operations at the top of the list have more precedence than operations at the bottom of the list.  Operations on the same line have the same precedence.\n\nBrackets ( ) or [ ]\nRaise ^\nMultiply ×, Divide ÷\nAdd +, Subtract -\nBrackets is a special operation that has the most precedence.  You use the ( and ) signs to make a separate expression from a group of numbers.  You evaluate an expression in parenthesis first.  You use parenthesis if you need to do an operation with less precedence first.\n\n\nExample Questions"
+}
