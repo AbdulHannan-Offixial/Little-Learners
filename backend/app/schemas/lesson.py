@@ -12,7 +12,7 @@ from __future__ import annotations
 import string
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
 Subject = Literal["English", "Math", "Geography", "Science", "Computer"]
 
@@ -23,8 +23,18 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
 
+def _emoji_utf16_length(value: str) -> str:
+    """Emoji max length matches JavaScript string.length (UTF-16 code units)."""
+    if len(value) < 1:
+        raise ValueError("String should have at least 1 character")
+    utf16_units = len(value.encode("utf-16-le")) // 2
+    if utf16_units > 16:
+        raise ValueError("String should have at most 16 characters")
+    return value
+
+
 # Reusable constrained types
-Emoji = Annotated[str, Field(min_length=1, max_length=16)]
+Emoji = Annotated[str, AfterValidator(_emoji_utf16_length)]
 Text = Annotated[str, Field(min_length=1, max_length=600)]
 ShortText = Annotated[str, Field(min_length=1, max_length=120)]
 BucketName = Annotated[str, Field(min_length=1, max_length=30)]

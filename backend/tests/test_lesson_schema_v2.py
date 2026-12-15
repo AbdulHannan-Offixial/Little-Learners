@@ -625,3 +625,30 @@ def test_existing_sample_shape_still_valid():
     }
     parsed = Lesson.model_validate(copy.deepcopy(data))
     assert parsed.blocks[1].hint is None
+
+
+# ---------------------------------------------------------------- emoji UTF-16 length (JS string.length)
+def _story_emoji(emoji: str) -> dict:
+    return {"type": "story", "emoji": emoji, "text": "A short friendly story line."}
+
+
+def test_emoji_accepts_eight_owls_sixteen_utf16_units():
+    parsed = accept(_story_emoji("\U0001F989" * 8))
+    assert parsed.blocks[0].emoji == "\U0001F989" * 8
+
+
+def test_emoji_rejects_seventeen_utf16_units():
+    reject(_story_emoji("\U0001F989" * 8 + "x"), "16")
+
+
+def test_emoji_accepts_single_emoji():
+    assert accept(_story_emoji("\U0001F989")).blocks[0].emoji == "\U0001F989"
+
+
+def test_emoji_accepts_family_zwj_eleven_utf16_units():
+    family = "\U0001F468\u200D\U0001F469\u200D\U0001F467\u200D\U0001F466"
+    assert accept(_story_emoji(family)).blocks[0].emoji == family
+
+
+def test_emoji_rejects_empty_string():
+    reject(_story_emoji(""), "1")
