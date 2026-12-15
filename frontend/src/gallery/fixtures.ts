@@ -1,21 +1,28 @@
 import type { BlockV2 } from "../typesV2";
 
-/** ~120 chars for short fields (ShortText). */
+/** Exactly 120 chars for ShortText stress (at the limit). */
 const SHORT =
-  "This short prompt is almost one hundred twenty characters long so we can stress the layout wrapping nicely here!!";
-/** ~600 chars for long fields (Text). */
+  "This short prompt is almost one hundred twenty characters long so we can stress the layout wrapping nicely here!! (max)!";
+/** Exactly 600 chars for Text stress (at the limit). */
 const LONG =
-  "This is a longer explanation meant to push toward six hundred characters so the gallery can check wrapping, scrolling, and card growth without breaking the layout at three hundred sixty pixels wide. Children should still feel the tone is friendly even when the text is quite long. " +
-  "We keep going with more calm sentences about plants, maps, numbers, kindness online, and how computers follow steps. " +
-  "A teacher might use this paragraph to see if the feedback area stays readable when the model writes a full paragraph of help. " +
-  "Padding out a bit more so we sit near the six hundred character mark for stress tests in the draft gallery.";
-/** One long unbroken token for overflow stress. */
+  "This is a longer explanation meant to push toward six hundred characters so the gallery can check wrapping, scrolling, and card growth without breaking the layout at three hundred sixty pixels wide. Children should still feel the tone is friendly even when the text is quite long. We keep going with more calm sentences about plants, maps, numbers, kindness online, and how computers follow steps. A teacher might use this paragraph to see if the feedback area stays readable when the model writes a full paragraph of help. Padding out carefully so we sit exactly at the six hundred character mark fo";
+/** One long unbroken token for overflow stress (88 chars, under ShortText). */
 const LONGWORD =
   "supercalifragilisticexpialidociouspneumonoultramicroscopicsilicovolcanoconiosisEXTRAWORD";
 /** 16 UTF-16 code units of emoji (8× owl, each length 2). */
 const E16 = "🦉🦉🦉🦉🦉🦉🦉🦉";
 
-export const GALLERY: { id: string; type: string; label: string; block: BlockV2 }[] = [
+/** Gallery / export entry. expect defaults to "valid". */
+export type GalleryFixture = {
+  id: string;
+  type: string;
+  label: string;
+  expect?: "valid" | "invalid";
+  reason?: string;
+  block: BlockV2;
+};
+
+export const GALLERY: GalleryFixture[] = [
   // —— truefalse ——
   {
     id: "truefalse-normal",
@@ -139,7 +146,7 @@ export const GALLERY: { id: string; type: string; label: string; block: BlockV2 
       prompt: SHORT,
       steps: [
         { text: SHORT, emoji: E16 },
-        { text: "Wash your hands carefully with soap " + LONGWORD, emoji: "🧼" },
+        { text: ("Wash your hands carefully with soap " + LONGWORD).slice(0, 120), emoji: "🧼" },
         { text: "Rinse your hands with clean cool water from the tap", emoji: "💧" },
         { text: "Dry your hands gently with a clean soft towel", emoji: "🧻" },
         { text: "Turn off the tap so you do not waste water today", emoji: "🚰" },
@@ -247,7 +254,7 @@ export const GALLERY: { id: string; type: string; label: string; block: BlockV2 
         "Please and thank you are kind words we use with friends.",
       ],
       wrong: 2,
-      fix: SHORT + " Fixed version of the long unbroken token line.",
+      fix: (LONGWORD + " — corrected carefully now.").slice(0, 120),
       explanation: LONG,
     },
   },
@@ -318,8 +325,16 @@ export const GALLERY: { id: string; type: string; label: string; block: BlockV2 
       emoji: E16,
       choices: [
         { text: SHORT, good: true, feedback: LONG },
-        { text: "Share your password with a stranger online " + LONGWORD, good: false, feedback: LONG },
-        { text: "Tell a trusted adult if a message feels unsafe, strange, or asks for secrets", good: true, feedback: LONG },
+        {
+          text: ("Share your password with a stranger online " + LONGWORD).slice(0, 120),
+          good: false,
+          feedback: LONG,
+        },
+        {
+          text: "Tell a trusted adult if a message feels unsafe, strange, or asks for secrets",
+          good: true,
+          feedback: LONG,
+        },
       ],
     },
   },
@@ -351,8 +366,8 @@ export const GALLERY: { id: string; type: string; label: string; block: BlockV2 
       pairs: [
         { a: SHORT, b: LONGWORD },
         {
-          a: "This short prompt is almost one hundred twenty characters long so we can stress the layout wrapping nicely here!!",
-          b: "Another short prompt is almost one hundred twenty characters long so we can stress the layout wrapping nicely too!!!",
+          a: "Another short prompt is almost one hundred twenty characters long so we can stress the layout wrapping nicely too!!!",
+          b: "A third short prompt is almost one hundred twenty characters long so we can stress wrapping in memory cards!!",
         },
         { a: "Input", b: "Keyboard" },
         { a: "Output", b: "Screen" },
@@ -400,11 +415,31 @@ export const GALLERY: { id: string; type: string; label: string; block: BlockV2 
       prompt: SHORT,
       pairs: [
         { left: SHORT, right: LONGWORD, emoji: E16 },
-        { left: SHORT, right: "A cold tip on maps points this way north", emoji: "🧭" },
-        { left: "Code steps for a small robot friend", right: SHORT, emoji: "🤖" },
-        { left: "Share and take turns kindly today", right: SHORT, emoji: "🤝" },
-        { left: "Ten means five and five together", right: SHORT, emoji: "🔟" },
-        { left: "Ocean means lots of salt water", right: SHORT, emoji: E16 },
+        {
+          left: "A second short left is almost one hundred twenty characters long so match stress stays unique A!!!!!",
+          right: "A cold tip on maps points this way north",
+          emoji: "🧭",
+        },
+        {
+          left: "Code steps for a small robot friend",
+          right: "A second short right is almost one hundred twenty characters long so match stress stays unique B!!!!",
+          emoji: "🤖",
+        },
+        {
+          left: "Share and take turns kindly today",
+          right: "A third short right is almost one hundred twenty characters long so match stress stays unique C!!!!!",
+          emoji: "🤝",
+        },
+        {
+          left: "Ten means five and five together",
+          right: "A fourth short right is almost one hundred twenty characters long so match stress stays unique D!!!!",
+          emoji: "🔟",
+        },
+        {
+          left: "Ocean means lots of salt water",
+          right: "A fifth short right is almost one hundred twenty characters long so match stress stays unique E!!!!!",
+          emoji: E16,
+        },
       ],
     },
   },
@@ -450,13 +485,13 @@ export const GALLERY: { id: string; type: string; label: string; block: BlockV2 
       hint: SHORT,
       steps: [
         { emoji: E16, text: LONG },
-        { emoji: E16, text: LONG + " " + LONGWORD },
-        { emoji: E16, text: LONG },
-        { emoji: E16, text: LONG },
-        { emoji: E16, text: LONG },
-        { emoji: E16, text: LONG },
-        { emoji: E16, text: LONG },
-        { emoji: E16, text: LONG },
+        { emoji: E16, text: LONG.slice(0, 600 - 1 - LONGWORD.length) + " " + LONGWORD },
+        { emoji: E16, text: LONG.slice(0, 574) + " step three padding here!!" },
+        { emoji: E16, text: LONG.slice(0, 574) + " step four padding here!!!" },
+        { emoji: E16, text: LONG.slice(0, 575) + " step five padding here!!" },
+        { emoji: E16, text: LONG.slice(0, 575) + " step six padding here!!!" },
+        { emoji: E16, text: LONG.slice(0, 575) + " step seven padding here!" },
+        { emoji: E16, text: LONG.slice(0, 574) + " step eight padding here!!" },
       ],
     },
   },
@@ -529,6 +564,8 @@ export const GALLERY: { id: string; type: string; label: string; block: BlockV2 
     id: "explainer-unknown",
     type: "explainer",
     label: "Explainer · unknown sparkle → fade_in",
+    expect: "invalid",
+    reason: "animation 'sparkle' is not on the allow-list",
     block: {
       type: "explainer",
       title: "Kindness at school",
@@ -580,7 +617,7 @@ export const GALLERY: { id: string; type: string; label: string; block: BlockV2 
       hint: SHORT,
       steps: [
         { emoji: "1️⃣", text: LONG },
-        { emoji: E16, text: LONG },
+        { emoji: E16, text: LONG.slice(0, 577) + " hop step two padding!!" },
         { emoji: "3️⃣", text: "A short calm step about maps and places." },
         { emoji: "4️⃣", text: LONGWORD },
         { emoji: "5️⃣", text: "Another short step for wrapping checks." },
