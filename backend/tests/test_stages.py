@@ -87,8 +87,8 @@ def test_sanitize_removes_audio_and_image_everywhere():
 
 
 def test_sanitize_forces_the_requested_subject():
-    assert sanitize_lesson_dict({"subject": "Science"}, "Math")["subject"] == "Math"
-    assert sanitize_lesson_dict({"subject": "Science"}, None)["subject"] == "Science"
+    assert sanitize_lesson_dict({"subject": "Social Science"}, "Math")["subject"] == "Math"
+    assert sanitize_lesson_dict({"subject": "Social Science"}, None)["subject"] == "Social Science"
 
 
 # ------------------------------------------------------------------ lesson_texts

@@ -17,7 +17,7 @@ OUTPUT RULES
 - Every "emoji" field holds one or two emoji characters.
 
 JSON SHAPE
-The lesson: {"title": text, "subject": one of "English" "Math" "Geography" "Science" "Computer", "emoji": emoji, "blocks": [block, ...]}
+The lesson: {"title": text, "subject": one of "English" "Math" "Geography" "Social Science" "Computer", "emoji": emoji, "blocks": [block, ...]}
 
 Each block has a "type" that decides its other keys:
 - {"type": "story", "emoji": emoji, "text": text}
@@ -32,7 +32,7 @@ Each block has a "type" that decides its other keys:
 EXAMPLE OF A GOOD LESSON
 {
  "title": "Why Plants Need Sun",
- "subject": "Science",
+ "subject": "Social Science",
  "emoji": "🌱",
  "blocks": [
   {

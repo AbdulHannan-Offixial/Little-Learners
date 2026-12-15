@@ -59,7 +59,7 @@ def test_drops_long_sentences():
             f"Cats are soft animals. {long_one} Dogs can be friendly pets. Birds can fly in the sky."
         )
     ]
-    lesson = build_extractive_lesson("pets", "Science", chunks)
+    lesson = build_extractive_lesson("pets", "Social Science", chunks)
     assert lesson is not None
     joined = _story_joined(lesson)
     assert "word word word" not in joined
@@ -74,7 +74,7 @@ def test_drops_sentence_of_twenty_words():
             f"Cats are soft animals. {twenty} Dogs can be friendly pets. Birds can fly in the sky."
         )
     ]
-    lesson = build_extractive_lesson("pets", "Science", chunks)
+    lesson = build_extractive_lesson("pets", "Social Science", chunks)
     assert lesson is not None
     assert "Word word word" not in _story_joined(lesson)
 
@@ -86,7 +86,7 @@ def test_drops_sentence_with_five_syllable_word():
             "Dogs can be friendly pets. Birds can fly in the sky."
         )
     ]
-    lesson = build_extractive_lesson("pets", "Science", chunks)
+    lesson = build_extractive_lesson("pets", "Social Science", chunks)
     assert lesson is not None
     assert "administrative" not in _story_joined(lesson)
     assert "Cats are soft animals." in _story_joined(lesson)
@@ -98,7 +98,7 @@ def test_keeps_short_simple_sentence():
             "Cats are soft animals. Dogs can be friendly pets. Birds can fly in the sky."
         )
     ]
-    lesson = build_extractive_lesson("pets", "Science", chunks)
+    lesson = build_extractive_lesson("pets", "Social Science", chunks)
     assert lesson is not None
     assert "Cats are soft animals." in _story_joined(lesson)
 
@@ -111,7 +111,7 @@ def test_drops_sentence_with_two_four_syllable_words():
             "Dogs can be friendly pets. Birds can fly in the sky."
         )
     ]
-    lesson = build_extractive_lesson("pets", "Science", chunks)
+    lesson = build_extractive_lesson("pets", "Social Science", chunks)
     assert lesson is not None
     joined = _story_joined(lesson)
     assert "Adjectives describe a noun carefully." not in joined
@@ -146,7 +146,7 @@ def test_returns_none_when_fewer_than_three_usable_sentences():
         _chunk("Only one short sentence here."),
         _chunk("And just a second sentence."),
     ]
-    assert build_extractive_lesson("tiny", "Science", chunks) is None
+    assert build_extractive_lesson("tiny", "Social Science", chunks) is None
 
 
 def test_result_validates_against_lesson_schema():
@@ -156,11 +156,11 @@ def test_result_validates_against_lesson_schema():
             "Roots drink water from the soil. Stems hold the plant up tall."
         )
     ]
-    lesson = build_extractive_lesson("why plants need sun", "Science", chunks)
+    lesson = build_extractive_lesson("why plants need sun", "Social Science", chunks)
     assert lesson is not None
     validated = validate_lesson_dict(lesson)
     assert validated.title
-    assert validated.subject == "Science"
+    assert validated.subject == "Social Science"
     assert validated.blocks[0].type == "story"
     assert any(b.type == "story" for b in validated.blocks)
 
@@ -206,7 +206,7 @@ def test_relevance_gate_rejects_unrelated_atmosphere_for_sky_blue():
             "Weather happens in the lower atmosphere. Clouds form in the atmosphere too."
         )
     ]
-    assert build_extractive_lesson("Why is the sky blue?", "Science", chunks) is None
+    assert build_extractive_lesson("Why is the sky blue?", "Social Science", chunks) is None
 
 
 def test_relevance_typo_gorvernment_matches_government():
@@ -268,7 +268,7 @@ def test_relevance_planet_does_not_match_plane():
             "Pilots steer the plane with care. Bags sit under the plane before takeoff."
         )
     ]
-    assert build_extractive_lesson("planet", "Science", chunks) is None
+    assert build_extractive_lesson("planet", "Social Science", chunks) is None
     assert not _words_match("planet", "plane")
 
 
@@ -608,7 +608,7 @@ def test_dangling_picture_below_is_dropped():
             "Many cats sleep in warm beds."
         )
     ]
-    lesson = build_extractive_lesson("cats", "Science", chunks)
+    lesson = build_extractive_lesson("cats", "Social Science", chunks)
     assert lesson is not None
     joined = _story_joined(lesson)
     assert "The picture below shows a cat." not in joined
@@ -682,7 +682,7 @@ _ENOUGH = (
         ("Mathematics", "Math", "🔢"),
         ("Geography", "Geography", "🌍"),
         ("Computer Science", "Computer", "💻"),
-        ("Social Science", "Science", "🔬"),
+        ("Social Science", "Social Science", "🔬"),
     ],
 )
 def test_infer_subject_and_emoji_from_best_chunk(data_subject, frontend_subject, emoji):
@@ -704,8 +704,8 @@ def test_request_subject_overrides_chunk_subject():
 def test_unknown_or_missing_chunk_subject_falls_back_to_science():
     missing = build_extractive_lesson("rivers", None, [_rich_chunk(_ENOUGH, subject=None)])
     unknown = build_extractive_lesson("rivers", None, [_rich_chunk(_ENOUGH, subject="Astronomy")])
-    assert missing is not None and missing["subject"] == "Science" and missing["emoji"] == "🔬"
-    assert unknown is not None and unknown["subject"] == "Science" and unknown["emoji"] == "🔬"
+    assert missing is not None and missing["subject"] == "Social Science" and missing["emoji"] == "🔬"
+    assert unknown is not None and unknown["subject"] == "Social Science" and unknown["emoji"] == "🔬"
 
 
 def test_title_case_used_for_extractive_title():

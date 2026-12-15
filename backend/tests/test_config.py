@@ -46,8 +46,8 @@ def test_retry_budget_fits_the_frontend_timeout():
 def test_subject_mapping():
     assert SUBJECT_TO_DATA["Math"] == "Mathematics"
     assert SUBJECT_TO_DATA["Computer"] == "Computer Science"
-    assert SUBJECT_TO_DATA["Science"] is None
-    assert set(SUBJECT_TO_DATA) == {"English", "Math", "Geography", "Science", "Computer"}
+    assert SUBJECT_TO_DATA["Social Science"] == "Social Science"
+    assert set(SUBJECT_TO_DATA) == {"English", "Math", "Geography", "Social Science", "Computer"}
 
 
 def test_data_to_frontend_subject_mapping():
@@ -55,7 +55,7 @@ def test_data_to_frontend_subject_mapping():
     assert DATA_TO_FRONTEND_SUBJECT["Mathematics"] == "Math"
     assert DATA_TO_FRONTEND_SUBJECT["Geography"] == "Geography"
     assert DATA_TO_FRONTEND_SUBJECT["Computer Science"] == "Computer"
-    assert DATA_TO_FRONTEND_SUBJECT["Social Science"] == "Science"
+    assert DATA_TO_FRONTEND_SUBJECT["Social Science"] == "Social Science"
 
 
 def _our_handlers():

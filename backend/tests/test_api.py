@@ -27,7 +27,7 @@ def test_health(client):
 
 
 def test_lesson_request_returns_a_lesson(client):
-    response = client.post("/api/lesson", json={"topic": "Why do plants need the sun?", "subject": "Science"})
+    response = client.post("/api/lesson", json={"topic": "Why do plants need the sun?", "subject": "Social Science"})
     assert response.status_code == 200
     body = response.json()
     assert {"title", "subject", "emoji", "blocks"} <= set(body)

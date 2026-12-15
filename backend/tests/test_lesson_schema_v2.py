@@ -11,7 +11,7 @@ from app.schemas.lesson import Lesson
 def lesson(block: dict) -> dict:
     return {
         "title": "V2 sample",
-        "subject": "Science",
+        "subject": "Social Science",
         "emoji": "🌟",
         "blocks": [block],
     }

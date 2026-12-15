@@ -14,7 +14,7 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 
-Subject = Literal["English", "Math", "Geography", "Science", "Computer"]
+Subject = Literal["English", "Math", "Geography", "Social Science", "Computer"]
 
 
 class Strict(BaseModel):

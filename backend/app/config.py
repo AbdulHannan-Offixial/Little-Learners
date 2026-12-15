@@ -13,23 +13,21 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # Frontend subject names -> subject names used in Obaidullah's data.
 # None = "no matching articles exist, so search without a subject filter".
-# OPEN TEAM QUESTION: the frontend has "Science", the data has "Social Science".
 SUBJECT_TO_DATA: dict[str, str | None] = {
     "English": "English",
     "Math": "Mathematics",
     "Geography": "Geography",
     "Computer": "Computer Science",
-    "Science": None,
+    "Social Science": "Social Science",
 }
 
 # Data subject labels -> frontend Lesson.subject values (inverse of SUBJECT_TO_DATA where known).
-# Provisional: Social Science -> Science; the Science vs Social Science decision is still open with the team.
 DATA_TO_FRONTEND_SUBJECT: dict[str, str] = {
     "English": "English",
     "Mathematics": "Math",
     "Geography": "Geography",
     "Computer Science": "Computer",
-    "Social Science": "Science",
+    "Social Science": "Social Science",
 }
 
 

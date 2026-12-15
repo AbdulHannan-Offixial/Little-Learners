@@ -54,7 +54,7 @@ def test_summary_includes_truncated_topic_when_log_topics_true(caplog):
     deps = build_deps(make_settings(log_topics=True, cache_enabled=False))
     topic = "A" * 100  # longer than 80
     with caplog.at_level(logging.INFO, logger="lessons.pipeline"):
-        run_pipeline(LessonRequest(topic=topic, subject="Science"), deps, request_id="t1")
+        run_pipeline(LessonRequest(topic=topic, subject="Social Science"), deps, request_id="t1")
     joined = "\n".join(r.message for r in caplog.records if r.name == "lessons.pipeline")
     assert topic[:80] in joined
     assert topic not in joined  # full 100-char topic must not appear
@@ -92,7 +92,7 @@ def test_error_json_bodies_do_not_contain_topic():
         max_retries=0,
     )
     with TestClient(create_app(settings), raise_server_exceptions=False) as client:
-        response = client.post("/api/lesson", json={"topic": topic, "subject": "Science"})
+        response = client.post("/api/lesson", json={"topic": topic, "subject": "Social Science"})
     assert response.status_code in (500, 502)
     body = response.text
     assert topic not in body

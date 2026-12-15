@@ -128,7 +128,7 @@ _SUBJECT_EMOJI = {
     "English": "📚",
     "Math": "🔢",
     "Geography": "🌍",
-    "Science": "🔬",
+    "Social Science": "🔬",
     "Computer": "💻",
 }
 
@@ -167,8 +167,8 @@ def _resolve_subject(request_subject: str | None, best_chunk: Chunk) -> str:
         return request_subject
     data_subject = best_chunk.subject
     if not data_subject:
-        return "Science"
-    return DATA_TO_FRONTEND_SUBJECT.get(data_subject, "Science")
+        return "Social Science"
+    return DATA_TO_FRONTEND_SUBJECT.get(data_subject, "Social Science")
 
 
 def build_extractive_lesson(topic: str, subject: str | None, chunks: list[Chunk]) -> dict | None:

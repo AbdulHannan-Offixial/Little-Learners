@@ -16,7 +16,7 @@ def _story_lesson(title: str, text: str) -> Lesson:
     return Lesson.model_validate(
         {
             "title": title,
-            "subject": "Science",
+            "subject": "Social Science",
             "emoji": "🌟",
             "blocks": [{"type": "story", "emoji": "📖", "text": text}],
         }
