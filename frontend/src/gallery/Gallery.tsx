@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
+import { BackgroundLayer } from "../components/BackgroundLayer";
 import { BlockView } from "../components/Blocks";
+import { SettingsPanel } from "../components/SettingsPanel";
 import { BLOCKS_V2 } from "../components/blocks/registry";
 import type { Block } from "../types";
 import { GALLERY } from "./fixtures";
@@ -40,6 +42,10 @@ export default function Gallery() {
 
   return (
     <div className="gallery">
+      <BackgroundLayer />
+      <div className="gallery-settings">
+        <SettingsPanel />
+      </div>
       <aside className="gallery-side">
         <h1 className="gallery-title">Block gallery (dev)</h1>
         <p className="gallery-note">Draft v2 fixtures. Open with ?gallery in DEV only.</p>

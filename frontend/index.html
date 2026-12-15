@@ -2,10 +2,53 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#FFB347" />
     <title>Little Learners AI</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet" />
+    <style>
+      /* Instant first-paint splash — removed when React mounts */
+      #boot-splash {
+        position: fixed; inset: 0; z-index: 9999;
+        display: grid; place-items: center;
+        background: #FFF6E8;
+        font-family: "Nunito", system-ui, sans-serif;
+        text-align: center; padding: 24px;
+      }
+      #boot-splash[hidden] { display: none !important; }
+      #boot-splash .boot-mark {
+        width: 88px; height: 88px; margin: 0 auto 14px; border-radius: 20px;
+        background: linear-gradient(135deg, #FF9F1C, #FF6B4A 55%, #FF5FA2);
+      }
+      #boot-splash .boot-title {
+        margin: 0; font-family: "Outfit", "Nunito", sans-serif; font-weight: 700;
+        font-size: clamp(2rem, 6vw, 2.8rem); letter-spacing: -0.02em; color: #1A1208;
+      }
+      #boot-splash .boot-tag {
+        margin: 12px 0 0; font-weight: 800; font-size: 1.15rem; color: #5C4630;
+      }
+      html[data-theme="night"] #boot-splash,
+      html[data-theme="space"] #boot-splash,
+      html[data-theme="dark"] #boot-splash { background: #0D0E11; }
+      html[data-theme="night"] #boot-splash .boot-title,
+      html[data-theme="space"] #boot-splash .boot-title,
+      html[data-theme="dark"] #boot-splash .boot-title { color: #ECECF2; }
+      html[data-theme="night"] #boot-splash .boot-tag,
+      html[data-theme="space"] #boot-splash .boot-tag,
+      html[data-theme="dark"] #boot-splash .boot-tag { color: #A4A9B8; }
+    </style>
   </head>
-  <body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body>
+  <body>
+    <div id="boot-splash" aria-label="Welcome to Little Learners">
+      <div>
+        <div class="boot-mark" aria-hidden="true"></div>
+        <p class="boot-title">Little Learners</p>
+        <p class="boot-tag">Where Little Minds Grow!</p>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
